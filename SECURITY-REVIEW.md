@@ -38,3 +38,31 @@ Two medium-severity findings remain unresolved. Do not apply migration 021 to pr
 2. Verify whether existing users have an authoritative mapping between `auth.users.id` and `public.users.firebase_uid`.
 3. If a mapping exists, measure unmatched and duplicate identities and validate a non-destructive backfill plan before considering deployment.
 4. Re-run the security and data-integrity review against the final migration and verified production schema. Do not apply migration 021 until the two findings are addressed.
+
+## Sadhana XP security review
+
+This section records the separate read-only review of the Sadhana XP implementation and linked Supabase project `yzsfbxvygvxcbyipjzjo`. No production migration, RLS/grant change, XP award, backfill, or balance/streak/achievement update was performed. The detailed findings, evidence, test matrix, and deployment prerequisites are in [`SADHANA_XP_SECURITY_REMEDIATION_REPORT.md`](SADHANA_XP_SECURITY_REMEDIATION_REPORT.md). The proposed `public.users` remediation is in [`supabase/proposals/028_users_identity_security.proposed.sql`](supabase/proposals/028_users_identity_security.proposed.sql), outside the migration runner.
+
+| # | Severity | Live object / source | Finding | Confidence |
+|---|---|---|---|---|
+| 1 | 🔴 CRITICAL | `public.users` | Broad `anon`/`authenticated` table grants and unconditional INSERT/SELECT/UPDATE policies expose all customer rows and permit arbitrary identity mapping changes. | 10/10 |
+| 2 | 🟠 HIGH | `public.sadhana_practice_log` | Authenticated INSERT checks Supabase `auth.uid()` for `user_id` but does not bind `firebase_uid`, allowing mismatched legacy XP/log rows. | 9/10 |
+| 3 | 🟡 MEDIUM | `public.sadhana_progress` | An authenticated caller can update their own XP/streak snapshot; this is not trusted evidence and its policy is not Firebase identity binding. | 9/10 |
+| 4 | 🟡 MEDIUM | Customer `HomeView` and `NotificationsView` | Non-XP customer UUID lookups still use email, so app-wide UID-only identity resolution is incomplete. | 9/10 |
+| 5 | ⚪ LOW | `public.user_meditation_sessions` | Browser table grants are unnecessary, though the current deny-all RLS policy blocks direct browser access. | 9/10 |
+
+### Identity, adapters, and production readiness
+
+- The XP path verifies Firebase tokens and resolves the canonical customer through exact `public.users.firebase_uid` text to `public.users.id`; no email lookup or Firebase-UID-to-UUID cast is used in the XP path. Negative tests reject caller-supplied customer identity fields. Admin identity remains separate.
+- The entire customer application is not yet email-free: the non-XP lookups above must be migrated before claiming an app-wide identity-binding invariant or removing browser access to `public.users`.
+- XP is not deployed in the live project: `sadhana_xp` is absent, the XP router is disabled by default, and adapter approvals remain empty.
+- Meditation and Japa remain disabled pending trusted source provenance, ownership, mappings, and reconciliation. Mantra and Gratitude lack trusted server-owned evidence. Scripture Reading remains hard-blocked until a trusted reading attestation system exists.
+- The two customer regression failures were stale assertions that omitted the existing `chantTypes` field. The assertions were updated without changing the API contract; the customer-wide suite then passed 151 tests.
+
+### Validation and blockers
+
+- Admin/backend suite: 164 passed; focused XP backend: 10 passed; PGlite XP SQL: 21 passed.
+- Customer XP integration: 32 passed; disabled XP endpoint: 1 passed; customer-wide regression: 151 passed.
+- Admin typecheck/build and customer production build passed. Customer typecheck remains blocked by pre-existing worktree diagnostics, detailed in the full report.
+- Native multi-session PostgreSQL concurrency validation is blocked because the local fixture listener at `127.0.0.1:55439` refused the connection.
+- No production change is authorized by this review. A verified backend profile route, migration of email-based lookups, legacy progress/log write-path remediation, native concurrency results, full history reconciliation, and approved source evidence are prerequisites for any separate production change.
