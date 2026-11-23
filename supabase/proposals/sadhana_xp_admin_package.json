@@ -1,0 +1,52 @@
+{
+  "status": "review-only-not-authorized-for-production",
+  "preparedDate": "2026-11-15",
+  "updatedDate": "2026-11-17",
+  "files": [
+    {
+      "path": "supabase/migrations/025_sadhana_xp_storage.sql",
+      "sha256": "fc7e3db22772559428513119080c362e69cde3cd4b445573ee87b5ea1f5759f8"
+    },
+    {
+      "path": "supabase/migrations/026_sadhana_xp_operations.sql",
+      "sha256": "d224c47f9059a9a1e41392c1e2cef5f672259193102ed02b2df418f0731a1804"
+    },
+    {
+      "path": "supabase/migrations/027_sadhana_xp_reads.sql",
+      "sha256": "6df94fde70aa587f3026acce4630f4e428ebe8d47a637b43d5abbbabcd384290"
+    },
+    {
+      "path": "supabase/migrations/028_users_identity_security.sql",
+      "sha256": "bcd0943eb98f97eabcac488bad158c2ac72672385598e18c6c4f45ebf8b22eb0"
+    },
+    {
+      "path": "supabase/migrations/029_sadhana_xp_admin.sql",
+      "sha256": "835ed3a56605a328c6e7a5068930b31cddd2700e131ceec4a2ad10913d63dd74"
+    },
+    {
+      "path": "supabase/proposals/030_legacy_sadhana_security.proposed.sql",
+      "sha256": "19436c4778ccd9780fed517dc31059e46bd3fc1b515bdabba9186aa83724f557",
+      "note": "Proposal only \u00e2\u20ac\u201d gated separately from the numbered migration sequence"
+    },
+    {
+      "path": "supabase/migrations/031_sadhana_xp_acceptance.sql",
+      "sha256": "d34330d648622e2b64131e15c6c48ebba91ad5e4d92d107b25601423e9f4aa4e",
+      "note": "Acceptance checks: reconciliation_evidence table, award boundary trigger, extended rule validation, export functions. Depends on 025-029."
+    },
+    {
+      "path": "supabase/migrations/032_sadhana_xp_reconciliation_privacy.sql",
+      "sha256": "e489c9a803bb047a242f2475a36ea54c1e9a894dac71a18db6f1af28b26c3435",
+      "note": "Private reconciliation snapshots and safe browser summaries. Depends on 031; no deployment authorized."
+    },
+    {
+      "path": "supabase/migrations/033_sadhana_xp_admin_workflows.sql",
+      "sha256": "b813705da6a39843797d8735b4f0bb06f98389561dbd5e88e536192692bd9bf7",
+      "note": "Local candidate after 032. Persistent configuration review and reconciliation retry receipts. Verify target migration ledger before staging."
+    },
+    {
+      "path": "supabase/migrations/034_sadhana_xp_audit_summary.sql",
+      "sha256": "2b334dc31eeb93bf65c1263804cc15f7d49ac3d83924dd893019b98bf7878ffa",
+      "note": "New staging candidate: limited audit summary for active Admin roles; no private detail or table grants. Depends on 025/026 and reviewed sequence through 033."
+    }
+  ]
+}

@@ -53,6 +53,7 @@ const handler = createSadhanaPracticesHandler({
         const { data: scripture, error: scriptureError } = await db.from('scriptures')
           .select('id')
           .eq('id', reference.scriptureId)
+          .eq('status', 'Published')
           .maybeSingle();
         if (scriptureError) return { data: null, error: scriptureError };
         if (!scripture) return { data: false, error: null };
@@ -62,6 +63,7 @@ const handler = createSadhanaPracticesHandler({
           .select('id, chapter_number')
           .eq('id', reference.chapterId)
           .eq('scripture_id', reference.scriptureId)
+          .eq('status', 'Published')
           .maybeSingle();
         if (chapterError) return { data: null, error: chapterError };
         if (!chapter || reference.chapterNumber !== undefined &&
@@ -75,6 +77,7 @@ const handler = createSadhanaPracticesHandler({
           const { data: verses, error: verseError } = await db.from('slokas')
             .select('verse_number')
             .eq('chapter_id', reference.chapterId)
+            .eq('status', 'Published')
             .in('verse_number', [...new Set(verseNumbers)]);
           if (verseError) return { data: null, error: verseError };
           const found = new Set((verses ?? []).map(verse => verse.verse_number));

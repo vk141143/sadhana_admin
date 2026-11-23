@@ -1,0 +1,181 @@
+{
+  "date": "2026-11-16",
+  "customerRepositoryInspected": false,
+  "results": [
+    {
+      "manifest": "admin-package",
+      "path": "supabase/migrations/025_sadhana_xp_storage.sql",
+      "expected": "fc7e3db22772559428513119080c362e69cde3cd4b445573ee87b5ea1f5759f8",
+      "actual": "fc7e3db22772559428513119080c362e69cde3cd4b445573ee87b5ea1f5759f8",
+      "match": true
+    },
+    {
+      "manifest": "admin-package",
+      "path": "supabase/migrations/026_sadhana_xp_operations.sql",
+      "expected": "d224c47f9059a9a1e41392c1e2cef5f672259193102ed02b2df418f0731a1804",
+      "actual": "d224c47f9059a9a1e41392c1e2cef5f672259193102ed02b2df418f0731a1804",
+      "match": true
+    },
+    {
+      "manifest": "admin-package",
+      "path": "supabase/migrations/027_sadhana_xp_reads.sql",
+      "expected": "6df94fde70aa587f3026acce4630f4e428ebe8d47a637b43d5abbbabcd384290",
+      "actual": "6df94fde70aa587f3026acce4630f4e428ebe8d47a637b43d5abbbabcd384290",
+      "match": true
+    },
+    {
+      "manifest": "admin-package",
+      "path": "supabase/migrations/028_users_identity_security.sql",
+      "expected": "bcd0943eb98f97eabcac488bad158c2ac72672385598e18c6c4f45ebf8b22eb0",
+      "actual": "bcd0943eb98f97eabcac488bad158c2ac72672385598e18c6c4f45ebf8b22eb0",
+      "match": true
+    },
+    {
+      "manifest": "admin-package",
+      "path": "supabase/migrations/029_sadhana_xp_admin.sql",
+      "expected": "835ed3a56605a328c6e7a5068930b31cddd2700e131ceec4a2ad10913d63dd74",
+      "actual": "835ed3a56605a328c6e7a5068930b31cddd2700e131ceec4a2ad10913d63dd74",
+      "match": true
+    },
+    {
+      "manifest": "admin-package",
+      "path": "supabase/proposals/030_legacy_sadhana_security.proposed.sql",
+      "expected": "19436c4778ccd9780fed517dc31059e46bd3fc1b515bdabba9186aa83724f557",
+      "actual": "19436c4778ccd9780fed517dc31059e46bd3fc1b515bdabba9186aa83724f557",
+      "match": true
+    },
+    {
+      "manifest": "admin-package",
+      "path": "supabase/migrations/031_sadhana_xp_acceptance.sql",
+      "expected": "d34330d648622e2b64131e15c6c48ebba91ad5e4d92d107b25601423e9f4aa4e",
+      "actual": "d34330d648622e2b64131e15c6c48ebba91ad5e4d92d107b25601423e9f4aa4e",
+      "match": true
+    },
+    {
+      "manifest": "admin-package",
+      "path": "supabase/migrations/032_sadhana_xp_reconciliation_privacy.sql",
+      "expected": "e489c9a803bb047a242f2475a36ea54c1e9a894dac71a18db6f1af28b26c3435",
+      "actual": "e489c9a803bb047a242f2475a36ea54c1e9a894dac71a18db6f1af28b26c3435",
+      "match": true
+    },
+    {
+      "manifest": "admin-package",
+      "path": "supabase/migrations/033_sadhana_xp_admin_workflows.sql",
+      "expected": "b813705da6a39843797d8735b4f0bb06f98389561dbd5e88e536192692bd9bf7",
+      "actual": "b813705da6a39843797d8735b4f0bb06f98389561dbd5e88e536192692bd9bf7",
+      "match": true
+    },
+    {
+      "manifest": "admin-package",
+      "path": "supabase/migrations/034_sadhana_xp_audit_summary.sql",
+      "expected": "2b334dc31eeb93bf65c1263804cc15f7d49ac3d83924dd893019b98bf7878ffa",
+      "actual": "2b334dc31eeb93bf65c1263804cc15f7d49ac3d83924dd893019b98bf7878ffa",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "server/sadhanaXp/adapters.ts",
+      "expected": "7576feba0c0c5376153283a3ca6bedf9a62ebaf7fa31f102cd53cbfcce4fbc31",
+      "actual": "7576feba0c0c5376153283a3ca6bedf9a62ebaf7fa31f102cd53cbfcce4fbc31",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "server/sadhanaXp/auth.ts",
+      "expected": "3a15e616c912078daa87d586d150e2f193e5e676814f1306a511b5d66c24810b",
+      "actual": "3a15e616c912078daa87d586d150e2f193e5e676814f1306a511b5d66c24810b",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "server/sadhanaXp/contracts.ts",
+      "expected": "2b626fa5f9dca62dcdb0ec185bfc55bff5f0eacca4f58416618f2cf7349b8d68",
+      "actual": "2b626fa5f9dca62dcdb0ec185bfc55bff5f0eacca4f58416618f2cf7349b8d68",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "server/sadhanaXp/repository.ts",
+      "expected": "2907c4a987b583cefa445c3004b4b58970d3b37a3ad7810d556cd4f6b4771aad",
+      "actual": "2907c4a987b583cefa445c3004b4b58970d3b37a3ad7810d556cd4f6b4771aad",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "server/sadhanaXp/router.ts",
+      "expected": "75afda85e5391b88ab910cdd29005155ab658a92780ffb5543e1a6e7b2b4219b",
+      "actual": "75afda85e5391b88ab910cdd29005155ab658a92780ffb5543e1a6e7b2b4219b",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "server/sadhanaXp/service.ts",
+      "expected": "c3e641edde1b12ce6dcb04cebfab4bb500d67240c18051387d41fc6a80fbdbe1",
+      "actual": "c3e641edde1b12ce6dcb04cebfab4bb500d67240c18051387d41fc6a80fbdbe1",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "src/services/authoritativeXpClient.ts",
+      "expected": "fd18f5cc16edae5365a4ce6190b2b7a7e3021b340a1f2963614c8f14156c9ce7",
+      "actual": "fd18f5cc16edae5365a4ce6190b2b7a7e3021b340a1f2963614c8f14156c9ce7",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "supabase/migrations/025_sadhana_xp_storage.sql",
+      "expected": "fc7e3db22772559428513119080c362e69cde3cd4b445573ee87b5ea1f5759f8",
+      "actual": "fc7e3db22772559428513119080c362e69cde3cd4b445573ee87b5ea1f5759f8",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "supabase/migrations/026_sadhana_xp_operations.sql",
+      "expected": "d224c47f9059a9a1e41392c1e2cef5f672259193102ed02b2df418f0731a1804",
+      "actual": "d224c47f9059a9a1e41392c1e2cef5f672259193102ed02b2df418f0731a1804",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "supabase/migrations/027_sadhana_xp_reads.sql",
+      "expected": "6df94fde70aa587f3026acce4630f4e428ebe8d47a637b43d5abbbabcd384290",
+      "actual": "6df94fde70aa587f3026acce4630f4e428ebe8d47a637b43d5abbbabcd384290",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "supabase/migrations/028_users_identity_security.sql",
+      "expected": "bcd0943eb98f97eabcac488bad158c2ac72672385598e18c6c4f45ebf8b22eb0",
+      "actual": "bcd0943eb98f97eabcac488bad158c2ac72672385598e18c6c4f45ebf8b22eb0",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "supabase/migrations/029_sadhana_xp_admin.sql",
+      "expected": "835ed3a56605a328c6e7a5068930b31cddd2700e131ceec4a2ad10913d63dd74",
+      "actual": "835ed3a56605a328c6e7a5068930b31cddd2700e131ceec4a2ad10913d63dd74",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "supabase/migrations/033_sadhana_xp_admin_workflows.sql",
+      "expected": "b813705da6a39843797d8735b4f0bb06f98389561dbd5e88e536192692bd9bf7",
+      "actual": "b813705da6a39843797d8735b4f0bb06f98389561dbd5e88e536192692bd9bf7",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "supabase/migrations/032_sadhana_xp_reconciliation_privacy.sql",
+      "expected": "e489c9a803bb047a242f2475a36ea54c1e9a894dac71a18db6f1af28b26c3435",
+      "actual": "e489c9a803bb047a242f2475a36ea54c1e9a894dac71a18db6f1af28b26c3435",
+      "match": true
+    },
+    {
+      "manifest": "shared-admin-files",
+      "path": "supabase/migrations/031_sadhana_xp_acceptance.sql",
+      "expected": "d34330d648622e2b64131e15c6c48ebba91ad5e4d92d107b25601423e9f4aa4e",
+      "actual": "d34330d648622e2b64131e15c6c48ebba91ad5e4d92d107b25601423e9f4aa4e",
+      "match": true
+    }
+  ]
+}

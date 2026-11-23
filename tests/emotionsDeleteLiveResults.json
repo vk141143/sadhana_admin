@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "Viewer deletion denied; record retained",
+    "Anonymous deletion denied",
+    "Editor deletion and retry confirmed",
+    "Super administrator deletion confirmed",
+    "All preexisting records unchanged"
+  ],
+  "fixture_id": "c2ad83c9-afaa-4749-bf91-7de58d948191",
+  "fixture_state": "deleted",
+  "account_state": "disabled",
+  "mode": "live API; no production records deleted"
+}

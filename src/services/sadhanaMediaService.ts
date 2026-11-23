@@ -121,6 +121,8 @@ function putFile(
   });
 }
 
+// Retain upload state across save failures/re-selection; never delete old objects.
+const uploads = new Map<string, { signed?: SignedUpload; uploaded: boolean; pending?: Promise<CompletedUpload> }>();
 export const sadhanaMediaService = {
   async upload(
     file: File,
@@ -134,19 +136,38 @@ export const sadhanaMediaService = {
       throw new Error(`File size must be between 1 byte and ${mediaType === 'image' ? '10 MB' : '25 MB'}.`);
     }
 
-    const signedValue = await invokeMedia({
-      action: 'sign',
-      media_type: mediaType,
-      content_type: file.type,
-      size: file.size,
-    });
-    const signed = parseSignedUpload(signedValue);
-    await putFile(signed, file, onProgress);
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer())))
+      .map(byte => byte.toString(16).padStart(2, '0')).join('');
+    const key = `${mediaType}/${file.type}/${digest}`;
+    const state = uploads.get(key) ?? { uploaded: false };
+    uploads.set(key, state);
+    if (state.pending) { const completed = await state.pending; onProgress(100); return completed; }
+    const operation = async (): Promise<CompletedUpload> => {
+      if (!state.uploaded) {
+        const signed = parseSignedUpload(await invokeMedia({
+          action: 'sign', media_type: mediaType, content_type: file.type, size: file.size,
+        }));
+        state.signed = signed;
+        try { await putFile(signed, file, onProgress); }
+        catch (error) {
+          // A lost successful PUT response can still be verified without another upload.
+          try {
+            const completed = parseCompletedUpload(await invokeMedia({ action: 'complete', object_key: signed.object_key }));
+            state.uploaded = true; onProgress(100); return completed;
+          } catch { throw error; }
+        }
+        state.uploaded = true;
+      }
+      const completed = parseCompletedUpload(await invokeMedia({ action: 'complete', object_key: state.signed!.object_key }));
+      if (completed.object_key !== state.signed!.object_key || completed.media_type !== mediaType) {
+        throw new Error('Uploaded media verification did not match the selected file.');
+      }
+      onProgress(100);
+      return completed;
+    };
+    state.pending = operation();
+    try { return await state.pending; }
+    finally { state.pending = undefined; }
 
-    const completed = parseCompletedUpload(await invokeMedia({
-      action: 'complete',
-      object_key: signed.object_key,
-    }));
-    return completed;
   },
 };

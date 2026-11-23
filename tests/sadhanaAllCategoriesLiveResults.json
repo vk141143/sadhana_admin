@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "checks": [
+    "Editor authenticated; existing practices listed",
+    "meditation: all fields/translations/media persisted and restored; sparse edit; active/inactive/archive verified",
+    "japa: all fields/translations/media persisted and restored; sparse edit; active/inactive/archive verified",
+    "mantra: all fields/translations/media persisted and restored; sparse edit; active/inactive/archive verified",
+    "gratitude: all fields/translations/media persisted and restored; sparse edit; active/inactive/archive verified",
+    "scripture_reading: all fields/translations/media persisted and restored; sparse edit; active/inactive/archive verified",
+    "Viewer can read but cannot write or upload",
+    "Anonymous API and direct database writes denied",
+    "Original practice records unchanged"
+  ],
+  "fixture_ids": [
+    "3f69362f-d8ec-4472-97a0-a65c6ca2644a",
+    "13c8b1f6-455b-4b7e-880a-6405e06dbe3c",
+    "21c6149a-e14f-48a0-8305-464489e5946f",
+    "553cf306-da93-44c8-a944-dd036958b3ee",
+    "dbb84945-ab1f-4f92-967f-4c0a76e1c24a"
+  ],
+  "fixture_state": "archived/inactive; R2 retained",
+  "account_state": "disabled",
+  "upload_puts": 3,
+  "mode": "real API and R2; fetch adapter for browser XHR, not browser automation"
+}

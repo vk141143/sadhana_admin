@@ -32,9 +32,7 @@ const allowedFields = new Set([
   'benefits', 'tags', 'category_config',
   'cover_image_url', 'guided_audio_url', 'ambient_audio_url',
   'media_type', 'media_url', 'display_order', 'is_active',
-  'meditation_category_id', 'meditation_type', 'default_duration_seconds',
-  'available_durations_seconds', 'requires_audio', 'has_ambient_audio',
-  'has_bell', 'allow_silent_mode',
+  'meditation_category_id',
 ]);
 const MEDITATION_TYPES = ['guided', 'silent', 'breath_awareness', 'concentration', 'devotional'] as const;
 
@@ -211,7 +209,7 @@ function validateCategoryConfig(
       }
     }
   }
-  if (category === 'meditation' && 'meditation_style' in cfg &&
+  if (category === 'meditation' && cfg.meditation_style != null &&
       !['guided', 'silent', 'breathing', 'mantra', 'visualization', 'mindfulness', 'relaxation'].includes(String(cfg.meditation_style))) {
     throw new SadhanaPracticeValidationError('Choose a supported meditation style.', 'category_config');
   }
@@ -273,7 +271,7 @@ function validateCategoryConfig(
         .filter(([, text]) => typeof text === 'string' && text.trim())
         .map(([key, text]) => [key, (text as string).trim()]))])
       .filter(([, fields]) => Object.keys(fields).length));
-    if (!Object.keys(result.localized_content as object).length) delete result.localized_content;
+    if (!Object.keys(result.localized_content as object).length) result.localized_content = null;
   }
   return result as SadhanaCategoryConfig;
 }
@@ -496,28 +494,6 @@ function parseInput(value: unknown, creating: boolean): SadhanaPracticeUpdate {
     }
     input.meditation_category_id = value.meditation_category_id as string | null;
   }
-  const meditationType = optionalEnum(value, 'meditation_type', MEDITATION_TYPES, false);
-  if (meditationType !== undefined) input.meditation_type = meditationType as MeditationPracticeType;
-  const defaultDuration = optionalInteger(value, 'default_duration_seconds', 60, 7200);
-  if (defaultDuration !== undefined) input.default_duration_seconds = defaultDuration;
-  if ('available_durations_seconds' in value) {
-    const durations = value.available_durations_seconds;
-    if (!Array.isArray(durations) || durations.length < 1 || durations.length > 12 ||
-        durations.some(item => typeof item !== 'number' || !Number.isInteger(item) || item < 60 || item > 7200) ||
-        new Set(durations).size !== durations.length) {
-      throw new SadhanaPracticeValidationError('Choose between 1 and 12 unique durations from 60 to 7200 seconds.');
-    }
-    input.available_durations_seconds = durations as number[];
-  }
-  for (const field of ['requires_audio', 'has_ambient_audio', 'has_bell', 'allow_silent_mode'] as const) {
-    if (field in value) {
-      if (typeof value[field] !== 'boolean') {
-        throw new SadhanaPracticeValidationError(`${field} must be true or false.`);
-      }
-      input[field] = value[field];
-    }
-  }
-
   const displayOrder = optionalInteger(value, 'display_order', 0, 1000000);
   if (displayOrder !== undefined) input.display_order = displayOrder;
 
@@ -549,11 +525,6 @@ export function parsePracticeCreate(value: unknown): SadhanaPracticeInput {
     if (!slug) throw new SadhanaPracticeValidationError('Provide a slug using lowercase letters and numbers.');
     parsed.slug = slug;
   }
-  const defaultDuration = parsed.default_duration_seconds ?? 600;
-  const availableDurations = parsed.available_durations_seconds ?? [180, 300, 600, 900, 1200, 1800];
-  if (!availableDurations.includes(defaultDuration)) {
-    throw new SadhanaPracticeValidationError('Default duration must be one of the available durations.', 'default_duration_seconds');
-  }
   return {
     name,
     slug: parsed.slug,
@@ -579,13 +550,6 @@ export function parsePracticeCreate(value: unknown): SadhanaPracticeInput {
     media_type: parsed.media_type ?? null,
     media_url: parsed.media_url ?? null,
     meditation_category_id: parsed.meditation_category_id ?? null,
-    meditation_type: parsed.meditation_type ?? 'guided',
-    default_duration_seconds: defaultDuration,
-    available_durations_seconds: availableDurations,
-    requires_audio: parsed.requires_audio ?? false,
-    has_ambient_audio: parsed.has_ambient_audio ?? false,
-    has_bell: parsed.has_bell ?? true,
-    allow_silent_mode: parsed.allow_silent_mode ?? true,
     display_order: parsed.display_order ?? 0,
     is_active: false,
   };

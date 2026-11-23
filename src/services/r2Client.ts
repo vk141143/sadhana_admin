@@ -1,3 +1,4 @@
+import { validateEmotionImage } from './emotionValidation';
 import { validateFestivalMedia } from './festivalMediaValidation';
 import { supabase, supabaseUrl, supabaseAnonKey } from './supabaseClient';
 
@@ -50,8 +51,15 @@ async function uploadFestivalFile(file: File, key: string, onProgress: (value: n
   });
 }
 
-export const uploadToR2 = (file: File, subfolder: string) =>
-  upload(file, `images/banners/${subfolder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${file.name.split('.').pop() || 'jpg'}`);
+export const uploadToR2 = async (file: File, subfolder: string) => {
+  if (subfolder.startsWith('emotions/')) {
+    validateEmotionImage(file.type, file.size);
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))).map(b => b.toString(16).padStart(2, '0')).join('');
+    const extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
+    return upload(file, `images/banners/${subfolder}/${digest}.${extension}`);
+  }
+  return upload(file, `images/banners/${subfolder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${file.name.split('.').pop() || 'jpg'}`);
+};
 
 export const uploadImageToR2 = (file: File, folder: string) =>
   upload(file, `images/${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${file.name.split('.').pop() || 'jpg'}`);

@@ -1,0 +1,11 @@
+# Server only. Do not use VITE_ prefixes for secrets. No actual credentials belong here.
+SADHANA_XP_API_ENABLED=false
+FIREBASE_PROJECT_ID=
+GOOGLE_APPLICATION_CREDENTIALS=
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_ANON_KEY=
+# Enabling API transport does not approve adapters or activate SQL awards.
+# All deploymentApprovals remain empty pending identity/source/history approval.
+# Same-origin customer base: /api/sadhana-xp
+# Admin base: approved customer backend origin + /api/sadhana-xp (configure existing CORS allowlist).

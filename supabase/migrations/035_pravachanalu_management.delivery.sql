@@ -1,0 +1,152 @@
+-- =============================================================================
+-- 035_pravachanalu_management.sql  —  DELIVERY REFERENCE COPY
+-- =============================================================================
+-- STATUS: This file is a reference copy of the migration already present at
+--         supabase/migrations/035_pravachanalu_management.sql
+--
+-- The canonical file to apply is:
+--         supabase/migrations/035_pravachanalu_management.sql
+--
+-- This delivery copy documents what is included and confirms it has NOT been
+-- applied to any live database by this task. Apply it manually following the
+-- steps in PRAVACHANALU_MANAGEMENT_DELIVERY.md.
+--
+-- DO NOT run this file directly. Run the canonical migration file above.
+-- DO NOT include rollback SQL here. See supabase/manual/PRAVACHANALU_ROLLBACK.sql
+--   for the non-destructive feature-disable script (separate, manual-only).
+-- =============================================================================
+--
+-- CONTENTS OF 035_pravachanalu_management.sql
+-- -------------------------------------------
+-- Wrapped in a single BEGIN/COMMIT transaction. Safe to re-run (idempotent).
+--
+-- 1. SCHEMA CHANGES
+--    ALTER TABLE public.admin_users
+--      ADD COLUMN IF NOT EXISTS auth_user_id uuid REFERENCES auth.users(id);
+--    CREATE UNIQUE INDEX IF NOT EXISTS admin_users_auth_user_id_unique ...
+--
+-- 2. SECURITY TRIGGER
+--    public.guard_admin_auth_link()  — prevents self-linking of admin identities
+--    through ordinary authenticated writes; only postgres/supabase_admin/
+--    service_role may set auth_user_id.
+--
+-- 3. PERMISSION FUNCTION
+--    public.pravachanalu_admin(p_write boolean DEFAULT false) RETURNS boolean
+--    — checks auth.uid() against admin_users.auth_user_id, email_confirmed_at,
+--      is_active, and role (viewer/editor/super_admin; write requires
+--      editor/super_admin).
+--    GRANT EXECUTE TO authenticated; REVOKE FROM PUBLIC.
+--
+-- 4. TABLES (all CREATE TABLE IF NOT EXISTS)
+--    public.pravachana_categories   — names, slugs, descriptions, images,
+--                                     display_order, is_active, timestamps
+--    public.pravachana_speakers     — names, slugs, biographies, descriptions,
+--                                     profile images, primary_language,
+--                                     is_active, timestamps
+--    public.pravachana_languages    — extensible language name list (PK: name)
+--    public.pravachanas             — discourse metadata: title, slug,
+--                                     short_description, description,
+--                                     category_id FK, speaker_id FK,
+--                                     language FK, audio_url, audio_storage_key
+--                                     (UNIQUE, prefix-constrained), audio_filename,
+--                                     audio_size_bytes, thumbnail_url,
+--                                     thumbnail_storage_key (UNIQUE),
+--                                     duration_seconds, episode_number, tags[],
+--                                     is_featured, display_order, status
+--                                     (draft/published), published_at,
+--                                     created_by/updated_by FK auth.users,
+--                                     created_at, updated_at, deleted_at
+--    public.pravachana_uploads      — server-owned upload leases: id, owner_id,
+--                                     kind (audio/image), staging_key, storage_key
+--                                     (UNIQUE), url, filename, content_type,
+--                                     size_bytes, state (pending/uploading/ready/
+--                                     attached/cleanup), created_at, expires_at,
+--                                     cleanup_error
+--
+-- 5. INDEXES
+--    pravachanas_catalog_idx   ON pravachanas(status, created_at DESC, id)
+--                              WHERE deleted_at IS NULL
+--    pravachanas_category_idx  ON pravachanas(category_id, status)
+--                              WHERE deleted_at IS NULL
+--    pravachanas_speaker_idx   ON pravachanas(speaker_id, status)
+--                              WHERE deleted_at IS NULL
+--    pravachanas_language_idx  ON pravachanas(language, status)
+--                              WHERE deleted_at IS NULL
+--    pravachana_upload_cleanup_idx ON pravachana_uploads(state, expires_at)
+--
+-- 6. TRIGGERS
+--    pravachanas_touch, pravachana_categories_touch, pravachana_speakers_touch
+--      — BEFORE UPDATE, sets updated_at = clock_timestamp()
+--    pravachanas_cleanup, pravachana_categories_cleanup, pravachana_speakers_cleanup
+--      — AFTER UPDATE OR DELETE, queues replaced/deleted media storage keys
+--        into pravachana_uploads.state = 'cleanup'
+--
+-- 7. ROW LEVEL SECURITY
+--    All five tables: RLS enabled, REVOKE ALL FROM anon/authenticated,
+--    GRANT ALL TO service_role.
+--    pravachana_categories, pravachana_speakers, pravachana_languages,
+--    pravachanas:
+--      "pravachanalu public read"  — anon + authenticated SELECT
+--        pravachanas: status='published' AND deleted_at IS NULL
+--                     AND published_at <= now()
+--                     AND active category AND active speaker
+--        categories/speakers: is_active = true
+--        languages: always readable
+--      "pravachanalu admin read"   — authenticated SELECT via pravachanalu_admin(false)
+--    pravachana_uploads: no public/authenticated read policy (service_role only)
+--
+-- 8. STORED PROCEDURES (SECURITY DEFINER, service_role only)
+--    public.save_pravachanam(p_id, p_actor, p_data jsonb, p_expected,
+--                            p_audio uuid, p_image uuid)
+--      RETURNS public.pravachanas
+--      — advisory lock on p_id, optimistic concurrency check on updated_at,
+--        validates upload ownership/state/expiry, enforces active category+speaker
+--        for publish, upserts discourse, marks leases attached, queues replaced
+--        media for cleanup in the same transaction.
+--
+--    public.save_pravachana_catalogue(p_entity, p_id, p_actor, p_data jsonb,
+--                                     p_expected, p_image uuid)
+--      RETURNS jsonb
+--      — same concurrency/ownership pattern for categories and speakers.
+--
+--    public.pravachanalu_stats()
+--      RETURNS jsonb
+--      — aggregate counts, bytes, duration for the admin dashboard.
+--
+-- 9. SEED DATA (ON CONFLICT DO NOTHING — safe to re-run)
+--    pravachana_languages: Telugu, Sanskrit, Hindi, English, Kannada, Tamil,
+--                          Malayalam
+--    pravachana_categories: Bhagavad Gita, Ramayana, Mahabharata, Bhagavatam,
+--                           Shiva Puranam, Devi Bhagavatam, Dharma & Life Lessons,
+--                           Festival Pravachanalu
+--    pravachana_speakers: Chaganti Koteswara Rao, Garikapati Narasimha Rao
+--
+-- =============================================================================
+-- POST-MIGRATION MANUAL STEPS (required before the feature is usable)
+-- =============================================================================
+--
+-- Step 1: Link each administrator's Auth UUID to their admin_users row.
+--         Run as database owner (not through the frontend):
+--
+--   UPDATE public.admin_users
+--   SET auth_user_id = '<verified-auth-users-id>'::uuid
+--   WHERE id = '<existing-admin-users-id>'::uuid
+--     AND auth_user_id IS NULL;
+--
+--   Verify exactly one row was affected. Never use a service-role key in a browser.
+--
+-- Step 2: Set Edge Function secrets in Supabase dashboard:
+--   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
+--   R2_BUCKET, R2_PUBLIC_URL, PRAVACHANALU_MAX_AUDIO_BYTES (optional, default 32 MiB)
+--   Supabase supplies SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
+--
+-- Step 3: Deploy Edge Functions:
+--   supabase functions deploy pravachanalu-admin
+--   supabase functions deploy r2-upload
+--
+-- Step 4: Deploy the admin frontend build.
+--
+-- =============================================================================
+-- This file intentionally contains no executable SQL.
+-- Apply supabase/migrations/035_pravachanalu_management.sql to your database.
+-- =============================================================================

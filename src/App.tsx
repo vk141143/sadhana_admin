@@ -1,4 +1,9 @@
 import React, { useState } from 'react';
+import { PravachanaluView } from './views/PravachanaluView';
+import { SadhanaManagementView } from './views/SadhanaManagementView';
+import { SadhanaXpView } from './views/SadhanaXpView';
+import { SadhanaXpAdminView } from './views/SadhanaXpAdminView';
+import { sections, type SadhanaSection } from './services/sadhanaManagementModel';
 import { UnavailableModule } from './components/UnavailableModule';
 import { AdminSessionBoundary } from './components/AdminSessionBoundary';
 import { Sidebar } from './components/Sidebar';
@@ -44,7 +49,16 @@ import { SpiritualInsightsView } from './views/cms/SpiritualInsightsView';
 
 export const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
+  const [currentTab, setCurrentTab] = useState<NavigationTab>(() => window.location.hash.startsWith('#pravachanalu') ? 'pravachanalu' : 'dashboard');
+  React.useEffect(() => {
+    const change = () => {
+      if (window.location.hash.startsWith('#pravachanalu')) setCurrentTab('pravachanalu');
+      else setCurrentTab((window.history.state?.adminTab as NavigationTab) || 'dashboard');
+    };
+    window.addEventListener('popstate', change);
+    window.addEventListener('hashchange', change);
+    return () => { window.removeEventListener('popstate', change); window.removeEventListener('hashchange', change); };
+  }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [isOpenMobileSidebar, setIsOpenMobileSidebar] = useState(false);
 
@@ -168,9 +182,14 @@ export const App: React.FC = () => {
 
   // Render View Routing
   const renderCurrentView = () => {
+    const sadhanaSection = currentTab.replace('sadhana-management-', '') as SadhanaSection;
+    if (currentTab === 'sadhana-management-xp') return <SadhanaXpAdminView />;
+    if (currentTab.startsWith('sadhana-management-') && sections.includes(sadhanaSection)) {
+      return <React.Fragment key={sadhanaSection}><SadhanaXpAdminView section={sadhanaSection} /><details className="m-8"><summary className="cursor-pointer text-[#f2ca50]">Legacy source audit and practice catalogue (unverified)</summary><SadhanaManagementView section={sadhanaSection} openPractices={() => setCurrentTab('sadhana-practices')} /></details></React.Fragment>;
+    }
     const pending: Partial<Record<NavigationTab, string>> = {
       library: 'User Library',
-      emotions: 'Emotions', 'healing-content': 'Healing Content',
+
       'user-journeys': 'User Journeys',
       achievements: 'Achievements', badges: 'Badges', 'streak-system': 'Streak System',
       'daily-challenges': 'Daily Challenges', 'guided-sessions': 'Guided Sessions',
@@ -181,6 +200,8 @@ export const App: React.FC = () => {
       ? 'Customer library access requires a verified customer identity mapping and authorized progress queries. Scripture editing remains available under Scriptures.'
       : 'The existing screen uses demonstration data or in-memory storage. Persistent domain APIs, authorization and verified data must be integrated before enabling it.'} />;
     switch (currentTab) {
+      case 'pravachanalu':
+        return <PravachanaluView />;
       case 'dashboard':
         return <DashboardView />;
       case 'library':
@@ -229,7 +250,7 @@ export const App: React.FC = () => {
       case 'albums':
         return <AlbumsView />;
       case 'scriptures':
-        return <LibraryView />;
+        return <ScripturesView />;
       case 'festivals':
         return <FestivalsView />;
       case 'analytics':
@@ -256,7 +277,12 @@ export const App: React.FC = () => {
       {/* Sidebar Navigation */}
       <Sidebar
         currentTab={currentTab}
-        onSelectTab={(tab) => setCurrentTab(tab)}
+        onSelectTab={(tab) => {
+          window.history.replaceState({ ...window.history.state, adminTab: currentTab }, '');
+          window.history.pushState({ adminTab: tab }, '', tab === 'pravachanalu' ? '#pravachanalu/discourses' : window.location.pathname + window.location.search);
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+          setCurrentTab(tab);
+        }}
         isOpenMobile={isOpenMobileSidebar}
         onCloseMobile={() => setIsOpenMobileSidebar(false)}
         onLogout={handleLogout}

@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checks": [
+    "Editor lists existing records",
+    "Create and idempotent retry",
+    "All seven R2 uploads, public retrieval, URL persistence and text/JSON round trip",
+    "Image replacement preserves unrelated URLs and old R2 object; steps reorder/remove",
+    "Customer active visibility and inactive exclusion",
+    "Anonymous database insert denied",
+    "Anonymous Edge Function denied",
+    "viewer authorization",
+    "super_admin authorization",
+    "Inactive administrator denied",
+    "Existing emotion records unchanged"
+  ],
+  "fixture_id": "05cac531-7f80-4f70-8e2a-43ca4014984b",
+  "fixture_state": "inactive; R2 objects retained",
+  "account_state": "disabled",
+  "mode": "live API, not browser automation"
+}

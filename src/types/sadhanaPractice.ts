@@ -63,7 +63,7 @@ export type SadhanaLocalizedContent = Partial<Record<SadhanaContentLanguage, Sad
 
 // Category-specific configuration shapes stored in category_config JSONB.
 export interface MeditationConfig {
-  meditation_style?: 'guided' | 'silent' | 'breathing' | 'mantra' | 'visualization' | 'mindfulness' | 'relaxation';
+  meditation_style?: 'guided' | 'silent' | 'breathing' | 'mantra' | 'visualization' | 'mindfulness' | 'relaxation' | null;
   is_guided: boolean;
   breathing_guidance?: string | null;
   begin_instructions?: string | null;
@@ -103,13 +103,25 @@ export interface ScriptureReadingConfig {
   localized_content?: SadhanaLocalizedContent | null;
 }
 
-export type SadhanaCategoryConfig =
+export type SadhanaCategoryConfig = (
   | MeditationConfig
   | JapaConfig
   | MantraConfig
   | GratitudeConfig
-  | ScriptureReadingConfig
+  | ScriptureReadingConfig) & Record<string, unknown>
   | null;
+
+/** The category discriminates the JSONB shape; unknown keys stay on their own category. */
+export interface SadhanaCategoryConfigMap {
+  meditation: MeditationConfig;
+  japa: JapaConfig;
+  mantra: MantraConfig;
+  gratitude: GratitudeConfig;
+  scripture_reading: ScriptureReadingConfig;
+}
+export type SadhanaCategoryDefinition = {
+  [K in SadhanaPracticeCategory]: { category: K; category_config: SadhanaCategoryConfigMap[K] & Record<string, unknown> }
+}[SadhanaPracticeCategory];
 
 export interface SadhanaPractice {
   id: string;

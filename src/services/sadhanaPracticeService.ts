@@ -121,9 +121,7 @@ const SELECT_COLUMNS = [
   'cover_image_url', 'guided_audio_url', 'ambient_audio_url',
   'media_type', 'media_url', 'display_order', 'is_active', 'archived_at',
   'created_at', 'updated_at',
-  'meditation_category_id', 'meditation_type', 'default_duration_seconds',
-  'available_durations_seconds', 'requires_audio', 'has_ambient_audio',
-  'has_bell', 'allow_silent_mode',
+  'meditation_category_id',
 ].join(',');
 
 export const sadhanaPracticeService = {

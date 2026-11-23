@@ -72,7 +72,7 @@ export type PracticeForm = {
   // Preserve JSON keys not owned by this editor.
   original_config: Record<string, unknown>;
   category_drafts: Partial<Record<SadhanaPracticeCategory, Pick<PracticeForm,
-    'practice_mode' | 'target_type' | 'target_count' | 'target_unit' | 'completion_rule' | 'localized_content'>>>;
+    'practice_mode' | 'target_type' | 'target_count' | 'target_unit' | 'completion_rule' | 'localized_content' | 'original_config'>>>;
   // category_config sub-fields
   med_style: NonNullable<MeditationConfig['meditation_style']> | '';
   med_is_guided: boolean;
@@ -186,6 +186,11 @@ export function emptyForm(): PracticeForm {
 
 export function formFromPractice(p: SadhanaPractice): PracticeForm {
   const cfg = p.category_config as Record<string, unknown> | null ?? {};
+  const meditationCfg = p.category === 'meditation' ? cfg : {};
+  const japaCfg = p.category === 'japa' ? cfg : {};
+  const mantraCfg = p.category === 'mantra' ? cfg : {};
+  const gratitudeCfg = p.category === 'gratitude' ? cfg : {};
+  const scripture_readingCfg = p.category === 'scripture_reading' ? cfg : {};
   const localized = cfg.localized_content && typeof cfg.localized_content === 'object'
     ? cfg.localized_content as SadhanaLocalizedContent
     : {};
@@ -206,31 +211,31 @@ export function formFromPractice(p: SadhanaPractice): PracticeForm {
     target_unit: p.target_unit ?? '', duration_minutes: p.duration_minutes != null ? String(p.duration_minutes) : '',
     completion_rule: p.completion_rule ?? '', time_of_day: p.time_of_day ?? '',
     is_featured: p.is_featured ?? false, benefits: p.benefits ?? [], tags: p.tags ?? [],
-    med_style: (cfg.meditation_style as MeditationConfig['meditation_style']) ?? '',
-    med_is_guided: Boolean(cfg.is_guided),
-    med_breathing: typeof cfg.breathing_guidance === 'string' ? cfg.breathing_guidance : '',
-    med_begin_instructions: typeof cfg.begin_instructions === 'string' ? cfg.begin_instructions : '',
-    med_end_instructions: typeof cfg.end_instructions === 'string' ? cfg.end_instructions : '',
-    japa_mantra_name: typeof cfg.mantra_name === 'string' ? cfg.mantra_name : '',
-    japa_mantra: typeof cfg.mantra_text === 'string' ? cfg.mantra_text : '',
-    japa_transliteration: typeof cfg.transliteration === 'string' ? cfg.transliteration : '',
-    japa_meaning: typeof cfg.meaning === 'string' ? cfg.meaning : '',
-    japa_count_preset: cfg.count_preset !== null && cfg.count_preset !== undefined ? String(cfg.count_preset) : '',
-    japa_counter_enabled: Boolean(cfg.counter_enabled),
-    japa_mala_counter: Boolean(cfg.mala_counter),
-    japa_counter_instructions: typeof cfg.counter_instructions === 'string' ? cfg.counter_instructions : japaCountingContract,
-    mantra_name: typeof cfg.mantra_name === 'string' ? cfg.mantra_name : '',
-    mantra_text: typeof cfg.mantra_text === 'string' ? cfg.mantra_text : '',
-    mantra_transliteration: typeof cfg.transliteration === 'string' ? cfg.transliteration : '',
-    mantra_meaning: typeof cfg.meaning === 'string' ? cfg.meaning : '',
-    grat_prompts: Array.isArray(cfg.prompts) ? (cfg.prompts as string[]) : [],
-    grat_allow_reflection: cfg.allow_personal_reflection !== false,
-    scripture_id: typeof cfg.scripture_id === 'string' ? cfg.scripture_id : '',
-    scripture_name: typeof cfg.scripture_name === 'string' ? cfg.scripture_name : '',
-    scripture_chapter_id: typeof cfg.chapter_id === 'string' ? cfg.chapter_id : '',
-    scripture_chapter_number: cfg.chapter_number !== null && cfg.chapter_number !== undefined ? String(cfg.chapter_number) : '',
-    scripture_start_verse: cfg.start_verse !== null && cfg.start_verse !== undefined ? String(cfg.start_verse) : '',
-    scripture_end_verse: cfg.end_verse !== null && cfg.end_verse !== undefined ? String(cfg.end_verse) : '',
+    med_style: (meditationCfg.meditation_style as MeditationConfig['meditation_style']) ?? '',
+    med_is_guided: Boolean(meditationCfg.is_guided),
+    med_breathing: typeof meditationCfg.breathing_guidance === 'string' ? meditationCfg.breathing_guidance : '',
+    med_begin_instructions: typeof meditationCfg.begin_instructions === 'string' ? meditationCfg.begin_instructions : '',
+    med_end_instructions: typeof meditationCfg.end_instructions === 'string' ? meditationCfg.end_instructions : '',
+    japa_mantra_name: typeof japaCfg.mantra_name === 'string' ? japaCfg.mantra_name : '',
+    japa_mantra: typeof japaCfg.mantra_text === 'string' ? japaCfg.mantra_text : '',
+    japa_transliteration: typeof japaCfg.transliteration === 'string' ? japaCfg.transliteration : '',
+    japa_meaning: typeof japaCfg.meaning === 'string' ? japaCfg.meaning : '',
+    japa_count_preset: japaCfg.count_preset !== null && japaCfg.count_preset !== undefined ? String(japaCfg.count_preset) : '',
+    japa_counter_enabled: Boolean(japaCfg.counter_enabled),
+    japa_mala_counter: Boolean(japaCfg.mala_counter),
+    japa_counter_instructions: typeof japaCfg.counter_instructions === 'string' ? japaCfg.counter_instructions : japaCountingContract,
+    mantra_name: typeof mantraCfg.mantra_name === 'string' ? mantraCfg.mantra_name : '',
+    mantra_text: typeof mantraCfg.mantra_text === 'string' ? mantraCfg.mantra_text : '',
+    mantra_transliteration: typeof mantraCfg.transliteration === 'string' ? mantraCfg.transliteration : '',
+    mantra_meaning: typeof mantraCfg.meaning === 'string' ? mantraCfg.meaning : '',
+    grat_prompts: Array.isArray(gratitudeCfg.prompts) ? (gratitudeCfg.prompts as string[]) : [],
+    grat_allow_reflection: gratitudeCfg.allow_personal_reflection !== false,
+    scripture_id: typeof scripture_readingCfg.scripture_id === 'string' ? scripture_readingCfg.scripture_id : '',
+    scripture_name: typeof scripture_readingCfg.scripture_name === 'string' ? scripture_readingCfg.scripture_name : '',
+    scripture_chapter_id: typeof scripture_readingCfg.chapter_id === 'string' ? scripture_readingCfg.chapter_id : '',
+    scripture_chapter_number: scripture_readingCfg.chapter_number !== null && scripture_readingCfg.chapter_number !== undefined ? String(scripture_readingCfg.chapter_number) : '',
+    scripture_start_verse: scripture_readingCfg.start_verse !== null && scripture_readingCfg.start_verse !== undefined ? String(scripture_readingCfg.start_verse) : '',
+    scripture_end_verse: scripture_readingCfg.end_verse !== null && scripture_readingCfg.end_verse !== undefined ? String(scripture_readingCfg.end_verse) : '',
     localized_content: localizedDrafts,
     cover: { ...emptySlot('image'), url: p.cover_image_url ?? '' },
     guided_audio: { ...emptySlot('audio'), url: p.guided_audio_url ?? '' },
@@ -257,7 +262,7 @@ function buildCategoryConfig(form: PracticeForm): Record<string, unknown> | null
   const localized_content = localizedContentFromForm(form);
   switch (form.category) {
     case 'meditation': return {
-      ...(form.med_style ? { meditation_style: form.med_style } : {}),
+      meditation_style: form.med_style || null,
       is_guided: form.med_style === 'guided' ? true : form.med_style === 'silent' ? false : form.med_is_guided,
       breathing_guidance: form.med_breathing.trim() || null,
       begin_instructions: form.med_begin_instructions.trim() || null,
@@ -329,6 +334,16 @@ export function inputFromForm(form: PracticeForm): Omit<SadhanaPracticeInput, 'i
   };
 }
 
+export function updateFromForm(form: PracticeForm, original: SadhanaPractice): SadhanaPracticeUpdate {
+  const before = inputFromForm(formFromPractice(original));
+  const after = inputFromForm(form);
+  const changed = Object.fromEntries(Object.entries(after).filter(([key, value]) =>
+    key !== 'slug' && JSON.stringify(value) !== JSON.stringify(before[key as keyof typeof before])));
+  // The category is needed to validate a category-specific patch, but never changes the slug.
+  if ('category_config' in changed || 'category' in changed) changed.category = form.category;
+  return changed;
+}
+
 // Keep behavior and translations per category for the lifetime of the editor.
 // Other category fields already have independent form keys.
 export function switchPracticeCategory(form: PracticeForm, category: SadhanaPracticeCategory): PracticeForm {
@@ -338,12 +353,12 @@ export function switchPracticeCategory(form: PracticeForm, category: SadhanaPrac
     [form.category]: {
       practice_mode: form.practice_mode, target_type: form.target_type,
       target_count: form.target_count, target_unit: form.target_unit,
-      completion_rule: form.completion_rule, localized_content: form.localized_content,
+      completion_rule: form.completion_rule, localized_content: form.localized_content, original_config: form.original_config,
     },
   };
   const draft = category_drafts[category] ?? {
     practice_mode: '', target_type: '', target_count: '', target_unit: '',
-    completion_rule: '', localized_content: emptyLocalizedDrafts(),
+    completion_rule: '', localized_content: emptyLocalizedDrafts(), original_config: {},
   };
   return { ...form, ...draft, category, category_drafts };
 }
@@ -664,6 +679,235 @@ export const PreviewPanel: React.FC<{ form: PracticeForm }> = ({ form }) => {
 };
 
 // ─── Main view ────────────────────────────────────────────────────────────────
+export function PracticeCategoryFields({ form, setField, setForm, validationError, setValidationError, scriptures, scriptureLoading, scriptureLoadError, chapters, chapterLoading, chapterLoadError, verses, verseLoading, changeScripture, changeChapter, localizedLanguage, setLocalizedLanguage, setLocalizedField }: {
+  form: PracticeForm;
+  setField: <K extends keyof PracticeForm>(key: K, value: PracticeForm[K]) => void;
+  setForm: React.Dispatch<React.SetStateAction<PracticeForm>>;
+  validationError: SadhanaPracticeValidationError | null;
+  setValidationError: React.Dispatch<React.SetStateAction<SadhanaPracticeValidationError | null>>;
+  scriptures: Scripture[];
+  scriptureLoading: boolean;
+  scriptureLoadError: string;
+  chapters: Chapter[];
+  chapterLoading: boolean;
+  chapterLoadError: string;
+  verses: number[];
+  verseLoading: boolean;
+  changeScripture: (id: string) => void;
+  changeChapter: (id: string) => void;
+  localizedLanguage: SadhanaContentLanguage;
+  setLocalizedLanguage: (language: SadhanaContentLanguage) => void;
+  setLocalizedField: (field: 'meaning' | 'instructions', value: string) => void;
+}) {
+  return (
+                    <SectionBox title="C — Category-Specific Configuration">
+                      {form.category === 'meditation' && (
+                        <div className="space-y-4">
+                          <Field label="Meditation style">
+                            <select value={form.med_style} onChange={e => {
+                              const style = e.target.value as PracticeForm['med_style'];
+                              setField('med_style', style);
+                              if (style === 'guided' || style === 'silent') setField('med_is_guided', style === 'guided');
+                            }} className={ic}>
+                              <option value="">Use existing guided / silent setting</option>
+                              {['guided', 'silent', 'breathing', 'mantra', 'visualization', 'mindfulness', 'relaxation'].map(style => <option key={style} value={style}>{style}</option>)}
+                            </select>
+                          </Field>
+                          <div className="flex items-center gap-3">
+                            <input type="checkbox" id="med_guided" disabled={form.med_style === 'guided' || form.med_style === 'silent'} checked={form.med_is_guided}
+                              onChange={e => setField('med_is_guided', e.target.checked)} className="h-4 w-4 accent-[#f2ca50]" />
+                            <label htmlFor="med_guided" className="text-sm text-[#dce2f6]">Guided meditation</label>
+                          </div>
+                          <p className="text-xs text-[#d0c5af]/55">Use the guided audio asset below for an instructor recording; use ambient audio for optional background sound.</p>
+                          <Field label="Breathing guidance" hint="Optional cue text shown during the session.">
+                            <textarea rows={2} maxLength={1000} value={form.med_breathing}
+                              onChange={e => setField('med_breathing', e.target.value)} className={ic} />
+                          </Field>
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <Field label="Beginning instructions" hint="How the customer should begin the session.">
+                              <textarea rows={2} maxLength={1000} value={form.med_begin_instructions}
+                                onChange={e => setField('med_begin_instructions', e.target.value)} className={ic} />
+                            </Field>
+                            <Field label="Ending instructions" hint="How the customer should conclude the session.">
+                              <textarea rows={2} maxLength={1000} value={form.med_end_instructions}
+                                onChange={e => setField('med_end_instructions', e.target.value)} className={ic} />
+                            </Field>
+                          </div>
+                          <p className="text-xs text-[#d0c5af]/55">Set the duration target in Practice Behaviour. Starting or listening to audio is not completion unless a compatible rule is explicitly configured.</p>
+                        </div>
+                      )}
+
+                      {form.category === 'japa' && (
+                        <div className="space-y-4">
+                          <Field label="Mantra display name">
+                            <input maxLength={120} value={form.japa_mantra_name}
+                              onChange={e => setField('japa_mantra_name', e.target.value)} className={ic} />
+                          </Field>
+                          <Field label="Mantra text in original script" hint="Use the original writing system; line breaks are preserved.">
+                            <textarea rows={3} maxLength={2000} value={form.japa_mantra}
+                              onChange={e => setField('japa_mantra', e.target.value)} className={ic} />
+                          </Field>
+                          <Field label="Transliteration" hint="Roman-script pronunciation guide.">
+                            <textarea rows={2} maxLength={2000} value={form.japa_transliteration}
+                              onChange={e => setField('japa_transliteration', e.target.value)} className={ic} />
+                          </Field>
+                          <Field label="Meaning or explanation">
+                            <textarea rows={2} maxLength={3000} value={form.japa_meaning}
+                              onChange={e => setField('japa_meaning', e.target.value)} className={ic} />
+                          </Field>
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <Field label="Default repetition target" hint="Optional suggested counter value; 108 is not a required default. One complete recitation counts as one repetition.">
+                              <input type="number" min={1} max={100000} step={1} value={form.japa_count_preset}
+                                onChange={e => setField('japa_count_preset', e.target.value)} className={ic} />
+                            </Field>
+                            <div className="space-y-3 pt-2">
+                              <div className="flex items-center gap-3">
+                                <input type="checkbox" id="japa_counter" checked={form.japa_counter_enabled}
+                                  onChange={e => {
+                                    const enabled = e.target.checked;
+                                    setForm(previous => ({
+                                      ...previous,
+                                      japa_counter_enabled: enabled,
+                                      completion_rule: !enabled && previous.completion_rule === 'repetitions_reached'
+                                        ? '' : previous.completion_rule,
+                                    }));
+                                    setValidationError(null);
+                                  }} className="h-4 w-4 accent-[#f2ca50]" />
+                                <label htmlFor="japa_counter" className="text-sm text-[#dce2f6]">Enable Japa repetition counter</label>
+                              </div>
+                              <div className="flex items-center gap-3">
+                              <input type="checkbox" id="japa_mala" checked={form.japa_mala_counter}
+                                onChange={e => setField('japa_mala_counter', e.target.checked)} className="h-4 w-4 accent-[#f2ca50]" />
+                                <label htmlFor="japa_mala" className="text-sm text-[#dce2f6]">Enable optional mala counter support</label>
+                              </div>
+                            </div>
+                          </div>
+                          <Field label="Counter instructions" hint="For example, explain that one full recitation advances the count by one.">
+                            <textarea rows={2} maxLength={1000} value={form.japa_counter_instructions}
+                              onChange={e => setField('japa_counter_instructions', e.target.value)} className={ic} />
+                          </Field>
+                          <p className="text-xs text-[#d0c5af]/55">Guided chant audio is managed as the Guided audio asset in Media Management. Playback alone never increments the Japa counter.</p>
+                        </div>
+                      )}
+
+                      {form.category === 'mantra' && (
+                        <div className="space-y-4">
+                          <Field label="Mantra name">
+                            <input maxLength={120} value={form.mantra_name}
+                              onChange={e => setField('mantra_name', e.target.value)} className={ic} />
+                          </Field>
+                          <Field label="Mantra text in original script">
+                            <textarea rows={3} maxLength={2000} value={form.mantra_text}
+                              onChange={e => setField('mantra_text', e.target.value)} className={ic} />
+                          </Field>
+                          <Field label="Transliteration">
+                            <textarea rows={2} maxLength={2000} value={form.mantra_transliteration}
+                              onChange={e => setField('mantra_transliteration', e.target.value)} className={ic} />
+                          </Field>
+                          <Field label="Meaning / translation">
+                            <textarea rows={2} maxLength={3000} value={form.mantra_meaning}
+                              onChange={e => setField('mantra_meaning', e.target.value)} className={ic} />
+                          </Field>
+                          <p className="text-xs text-[#d0c5af]/55">Choose Repetitions for chanting or Duration for listening in Practice Behaviour; set optional guided audio in Media Management.</p>
+                        </div>
+                      )}
+
+                      {form.category === 'gratitude' && (
+                        <div className="space-y-4">
+                          <Field label="Reflection prompts (up to 10)" hint="Shown to the customer as writing prompts. Personal reflections are never stored in this definition.">
+                            <PromptsList value={form.grat_prompts} onChange={v => setField('grat_prompts', v)} />
+                          </Field>
+                          <div className="flex items-center gap-3">
+                            <input type="checkbox" id="grat_reflect" checked={form.grat_allow_reflection}
+                              onChange={e => setField('grat_allow_reflection', e.target.checked)} className="h-4 w-4 accent-[#f2ca50]" />
+                            <label htmlFor="grat_reflect" className="text-sm text-[#dce2f6]">Allow customer to write a personal reflection</label>
+                          </div>
+                          <p className="text-xs text-[#d0c5af]/50">Personal reflections are stored in the customer's own session record, not in this definition.</p>
+                        </div>
+                      )}
+
+                      {form.category === 'scripture_reading' && (
+                        <div className="space-y-4">
+                          <Field label="Scripture" required error={validationError?.field === 'scripture_reference' ? validationError.message : undefined}
+                            hint="Select an existing published scripture record.">
+                            <select value={form.scripture_id} onChange={e => changeScripture(e.target.value)} className={ic} disabled={scriptureLoading}>
+                              <option value="">{scriptureLoading ? 'Loading scriptures…' : 'Select a scripture'}</option>
+                              {scriptures.filter(item => item.status === 'Published' || item.id === form.scripture_id)
+                                .map(item => <option key={item.id} value={item.id}>{item.name}{item.status !== 'Published' ? ` (${item.status})` : ''}</option>)}
+                              {form.scripture_id && !scriptures.some(item => item.id === form.scripture_id) &&
+                                <option value={form.scripture_id}>Existing scripture reference</option>}
+                            </select>
+                          </Field>
+                          {scriptureLoadError && <p role="alert" className="text-xs text-rose-300">Scriptures could not be loaded: {scriptureLoadError}</p>}
+                          {form.scripture_id && (
+                            <Field label="Chapter reference" required hint="Only chapters already present in the selected scripture catalogue entry are offered.">
+                              <select required value={form.scripture_chapter_id} onChange={e => changeChapter(e.target.value)} className={ic} disabled={chapterLoading}>
+                                <option value="">{chapterLoading ? 'Loading chapters…' : 'Select a chapter'}</option>
+                                {chapters.filter(item => item.status === 'Published' || item.id === form.scripture_chapter_id)
+                                  .map(item => <option key={item.id} value={item.id}>Chapter {item.chapter_number}: {item.title}</option>)}
+                                {form.scripture_chapter_id && !chapters.some(item => item.id === form.scripture_chapter_id) &&
+                                  <option value={form.scripture_chapter_id}>Existing chapter reference</option>}
+                              </select>
+                            </Field>
+                          )}
+                          {form.scripture_chapter_id && (
+                            <div className="grid gap-4 sm:grid-cols-2">
+                              <Field label="Start verse (optional)">
+                                <select value={form.scripture_start_verse} onChange={e => setField('scripture_start_verse', e.target.value)} className={ic} disabled={verseLoading}>
+                                  <option value="">{verseLoading ? 'Loading verses…' : 'No start verse'}</option>
+                                  {verses.map(verse => <option key={verse} value={verse}>{verse}</option>)}
+                                  {form.scripture_start_verse && !verses.includes(Number(form.scripture_start_verse)) &&
+                                    <option value={form.scripture_start_verse}>Existing verse {form.scripture_start_verse}</option>}
+                                </select>
+                              </Field>
+                              <Field label="End verse (optional)" error={validationError?.field === 'scripture_reference' ? validationError.message : undefined}>
+                                <select value={form.scripture_end_verse} onChange={e => setField('scripture_end_verse', e.target.value)} className={ic} disabled={verseLoading}>
+                                  <option value="">{verseLoading ? 'Loading verses…' : 'No end verse'}</option>
+                                  {verses.map(verse => <option key={verse} value={verse}>{verse}</option>)}
+                                  {form.scripture_end_verse && !verses.includes(Number(form.scripture_end_verse)) &&
+                                    <option value={form.scripture_end_verse}>Existing verse {form.scripture_end_verse}</option>}
+                                </select>
+                              </Field>
+                            </div>
+                          )}
+                          {chapterLoadError && <p role="alert" className="text-xs text-rose-300">Chapter or verse references could not be loaded: {chapterLoadError}</p>}
+                          {validationError?.field === 'scripture_reference' && <p role="alert" className="text-xs text-rose-300">{validationError.message}</p>}
+                          <p className="text-xs text-[#d0c5af]/50">
+                            The linked chapter opens in the existing Scripture Reader, with its existing languages and reading progress. Practice completion remains manual or duration-based.
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="space-y-3 border-t border-white/10 pt-4">
+                        <div>
+                          <h4 className="text-xs font-bold text-[#dce2f6]">Optional translations</h4>
+                          <p className="mt-1 text-[11px] text-[#d0c5af]/55">Original-script text and transliteration remain the source content above. Add only reviewed translations; blank languages are not stored.</p>
+                        </div>
+                        <div className="flex flex-wrap gap-2" role="group" aria-label="Translation language">
+                          {(Object.keys(languageLabels) as SadhanaContentLanguage[]).map(language => (
+                            <button key={language} type="button" onClick={() => setLocalizedLanguage(language)}
+                              aria-pressed={localizedLanguage === language}
+                              className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${localizedLanguage === language ? 'bg-[#f2ca50] text-[#3c2f00]' : 'border border-white/10 bg-[#0c1321] text-[#d0c5af]'}`}>
+                              {languageLabels[language]}
+                            </button>
+                          ))}
+                        </div>
+                        <Field label={`${languageLabels[localizedLanguage]} meaning or explanation`}
+                          error={validationError?.field === 'localized_content' ? validationError.message : undefined}>
+                          <textarea rows={2} maxLength={10000}
+                            value={form.localized_content[localizedLanguage].meaning}
+                            onChange={e => setLocalizedField('meaning', e.target.value)} className={ic} />
+                        </Field>
+                        <Field label={`${languageLabels[localizedLanguage]} ${form.category === 'mantra' ? 'chanting instructions' : 'instructions'}`}>
+                          <textarea rows={3} maxLength={10000}
+                            value={form.localized_content[localizedLanguage].instructions}
+                            onChange={e => setLocalizedField('instructions', e.target.value)} className={ic} />
+                        </Field>
+                      </div>
+                    </SectionBox>
+  );
+}
+
 export const SadhanaPracticesView: React.FC = () => {
   const [practices, setPractices] = useState<SadhanaPractice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -691,6 +935,8 @@ export const SadhanaPracticesView: React.FC = () => {
   const [mutatingId, setMutatingId] = useState<string | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<SadhanaPractice | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const saveBusy = useRef(false);
+  const uploadBusy = useRef(new Set<string>());
   const initialFormRef = useRef<string | null>(null);
   const pageSize = 10;
   const isDirty = useMemo(
@@ -831,6 +1077,8 @@ export const SadhanaPracticesView: React.FC = () => {
   };
 
   const handleUpload = async (slot: 'cover' | 'guided_audio' | 'ambient_audio', file: File) => {
+    if (saveBusy.current || uploadBusy.current.has(slot)) return;
+    uploadBusy.current.add(slot);
     const kind: SadhanaPracticeMediaKind = slot === 'cover' ? 'image' : 'audio';
     setSlot(slot, { uploading: true, progress: 0, error: '' });
     try {
@@ -841,7 +1089,7 @@ export const SadhanaPracticesView: React.FC = () => {
       const msg = errorMessage(e);
       setSlot(slot, { uploading: false, error: msg });
       setToast({ message: msg, type: 'error' });
-    }
+    } finally { uploadBusy.current.delete(slot); }
   };
 
   const anyUploading = form.cover.uploading || form.guided_audio.uploading || form.ambient_audio.uploading;
@@ -856,7 +1104,7 @@ export const SadhanaPracticesView: React.FC = () => {
   );
 
   const closeEditor = () => {
-    if (saving || anyUploading) return;
+    if (saveBusy.current || uploadBusy.current.size || saving || anyUploading) return;
     if (isDirty && !window.confirm('Discard unsaved changes to this practice?')) return;
     setIsModalOpen(false);
     initialFormRef.current = null;
@@ -876,7 +1124,7 @@ export const SadhanaPracticesView: React.FC = () => {
       ...previous,
       target_type,
       target_count: target_type && target_type !== 'none' ? previous.target_count : '',
-      target_unit: target_type && target_type !== 'none' ? previous.target_unit : '',
+      target_unit: target_type === previous.target_type ? previous.target_unit : target_type === 'duration' ? 'minutes' : target_type && target_type !== 'none' ? target_type : '',
       completion_rule,
     }));
     setValidationError(null);
@@ -893,7 +1141,7 @@ export const SadhanaPracticesView: React.FC = () => {
       practice_mode,
       target_type,
       target_count: target_type ? previous.target_count : '',
-      target_unit: target_type ? previous.target_unit : '',
+      target_unit: target_type === previous.target_type ? previous.target_unit : target_type === 'duration' ? 'minutes' : target_type && target_type !== 'none' ? target_type : '',
       completion_rule,
     }));
     setValidationError(null);
@@ -927,13 +1175,15 @@ export const SadhanaPracticesView: React.FC = () => {
 
   const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (anyUploading) return;
+    if (saveBusy.current || uploadBusy.current.size || anyUploading) return;
+    saveBusy.current = true;
     setSaving(true);
     try {
       const payload = inputFromForm(form);
       if (editing) {
-        const { slug: _slug, ...rest } = payload;
-        const update = parsePracticeUpdate(rest) satisfies SadhanaPracticeUpdate;
+        const changed = updateFromForm(form, editing);
+        if (!Object.keys(changed).length) { setIsModalOpen(false); return; }
+        const update = parsePracticeUpdate(changed) satisfies SadhanaPracticeUpdate;
         await sadhanaPracticeService.update(editing.id, update);
       } else {
         const create = parsePracticeCreate(payload);
@@ -947,8 +1197,9 @@ export const SadhanaPracticesView: React.FC = () => {
         : { message: 'Saved, but the list could not be refreshed. Use Retry.', type: 'error' });
     } catch (e) {
       if (e instanceof SadhanaPracticeValidationError) setValidationError(e);
-      setToast({ message: e instanceof SadhanaPracticeValidationError ? e.message : errorMessage(e), type: 'error' });
-    } finally { setSaving(false); }
+      setValidationError(e instanceof SadhanaPracticeValidationError ? e : new SadhanaPracticeValidationError(errorMessage(e)));
+      setToast({ message: errorMessage(e), type: 'error' });
+    } finally { saveBusy.current = false; setSaving(false); }
   };
 
   const handleToggleActive = async (p: SadhanaPractice) => {
@@ -1172,6 +1423,7 @@ export const SadhanaPracticesView: React.FC = () => {
                     )}
 
                     {/* ── Section A: Basic Information ── */}
+                    <fieldset disabled={saving} className="space-y-5">
                     <SectionBox title="A — Basic Information">
                       <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Practice name" required>
@@ -1298,211 +1550,7 @@ export const SadhanaPracticesView: React.FC = () => {
                     </SectionBox>
 
                     {/* ── Section C: Category-Specific Configuration ── */}
-                    <SectionBox title="C — Category-Specific Configuration">
-                      {form.category === 'meditation' && (
-                        <div className="space-y-4">
-                          <Field label="Meditation style">
-                            <select value={form.med_style} onChange={e => {
-                              const style = e.target.value as PracticeForm['med_style'];
-                              setField('med_style', style);
-                              if (style === 'guided' || style === 'silent') setField('med_is_guided', style === 'guided');
-                            }} className={ic}>
-                              <option value="">Use existing guided / silent setting</option>
-                              {['guided', 'silent', 'breathing', 'mantra', 'visualization', 'mindfulness', 'relaxation'].map(style => <option key={style} value={style}>{style}</option>)}
-                            </select>
-                          </Field>
-                          <div className="flex items-center gap-3">
-                            <input type="checkbox" id="med_guided" disabled={form.med_style === 'guided' || form.med_style === 'silent'} checked={form.med_is_guided}
-                              onChange={e => setField('med_is_guided', e.target.checked)} className="h-4 w-4 accent-[#f2ca50]" />
-                            <label htmlFor="med_guided" className="text-sm text-[#dce2f6]">Guided meditation</label>
-                          </div>
-                          <p className="text-xs text-[#d0c5af]/55">Use the guided audio asset below for an instructor recording; use ambient audio for optional background sound.</p>
-                          <Field label="Breathing guidance" hint="Optional cue text shown during the session.">
-                            <textarea rows={2} maxLength={1000} value={form.med_breathing}
-                              onChange={e => setField('med_breathing', e.target.value)} className={ic} />
-                          </Field>
-                          <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Beginning instructions" hint="How the customer should begin the session.">
-                              <textarea rows={2} maxLength={1000} value={form.med_begin_instructions}
-                                onChange={e => setField('med_begin_instructions', e.target.value)} className={ic} />
-                            </Field>
-                            <Field label="Ending instructions" hint="How the customer should conclude the session.">
-                              <textarea rows={2} maxLength={1000} value={form.med_end_instructions}
-                                onChange={e => setField('med_end_instructions', e.target.value)} className={ic} />
-                            </Field>
-                          </div>
-                          <p className="text-xs text-[#d0c5af]/55">Set the duration target in Practice Behaviour. Starting or listening to audio is not completion unless a compatible rule is explicitly configured.</p>
-                        </div>
-                      )}
-
-                      {form.category === 'japa' && (
-                        <div className="space-y-4">
-                          <Field label="Mantra display name">
-                            <input maxLength={120} value={form.japa_mantra_name}
-                              onChange={e => setField('japa_mantra_name', e.target.value)} className={ic} />
-                          </Field>
-                          <Field label="Mantra text in original script" hint="Use the original writing system; line breaks are preserved.">
-                            <textarea rows={3} maxLength={2000} value={form.japa_mantra}
-                              onChange={e => setField('japa_mantra', e.target.value)} className={ic} />
-                          </Field>
-                          <Field label="Transliteration" hint="Roman-script pronunciation guide.">
-                            <textarea rows={2} maxLength={2000} value={form.japa_transliteration}
-                              onChange={e => setField('japa_transliteration', e.target.value)} className={ic} />
-                          </Field>
-                          <Field label="Meaning or explanation">
-                            <textarea rows={2} maxLength={3000} value={form.japa_meaning}
-                              onChange={e => setField('japa_meaning', e.target.value)} className={ic} />
-                          </Field>
-                          <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Default repetition target" hint="Optional suggested counter value; 108 is not a required default. One complete recitation counts as one repetition.">
-                              <input type="number" min={1} max={100000} step={1} value={form.japa_count_preset}
-                                onChange={e => setField('japa_count_preset', e.target.value)} className={ic} />
-                            </Field>
-                            <div className="space-y-3 pt-2">
-                              <div className="flex items-center gap-3">
-                                <input type="checkbox" id="japa_counter" checked={form.japa_counter_enabled}
-                                  onChange={e => {
-                                    const enabled = e.target.checked;
-                                    setForm(previous => ({
-                                      ...previous,
-                                      japa_counter_enabled: enabled,
-                                      completion_rule: !enabled && previous.completion_rule === 'repetitions_reached'
-                                        ? '' : previous.completion_rule,
-                                    }));
-                                    setValidationError(null);
-                                  }} className="h-4 w-4 accent-[#f2ca50]" />
-                                <label htmlFor="japa_counter" className="text-sm text-[#dce2f6]">Enable Japa repetition counter</label>
-                              </div>
-                              <div className="flex items-center gap-3">
-                              <input type="checkbox" id="japa_mala" checked={form.japa_mala_counter}
-                                onChange={e => setField('japa_mala_counter', e.target.checked)} className="h-4 w-4 accent-[#f2ca50]" />
-                                <label htmlFor="japa_mala" className="text-sm text-[#dce2f6]">Enable optional mala counter support</label>
-                              </div>
-                            </div>
-                          </div>
-                          <Field label="Counter instructions" hint="For example, explain that one full recitation advances the count by one.">
-                            <textarea rows={2} maxLength={1000} value={form.japa_counter_instructions}
-                              onChange={e => setField('japa_counter_instructions', e.target.value)} className={ic} />
-                          </Field>
-                          <p className="text-xs text-[#d0c5af]/55">Guided chant audio is managed as the Guided audio asset in Media Management. Playback alone never increments the Japa counter.</p>
-                        </div>
-                      )}
-
-                      {form.category === 'mantra' && (
-                        <div className="space-y-4">
-                          <Field label="Mantra name">
-                            <input maxLength={120} value={form.mantra_name}
-                              onChange={e => setField('mantra_name', e.target.value)} className={ic} />
-                          </Field>
-                          <Field label="Mantra text in original script">
-                            <textarea rows={3} maxLength={2000} value={form.mantra_text}
-                              onChange={e => setField('mantra_text', e.target.value)} className={ic} />
-                          </Field>
-                          <Field label="Transliteration">
-                            <textarea rows={2} maxLength={2000} value={form.mantra_transliteration}
-                              onChange={e => setField('mantra_transliteration', e.target.value)} className={ic} />
-                          </Field>
-                          <Field label="Meaning / translation">
-                            <textarea rows={2} maxLength={3000} value={form.mantra_meaning}
-                              onChange={e => setField('mantra_meaning', e.target.value)} className={ic} />
-                          </Field>
-                          <p className="text-xs text-[#d0c5af]/55">Choose Repetitions for chanting or Duration for listening in Practice Behaviour; set optional guided audio in Media Management.</p>
-                        </div>
-                      )}
-
-                      {form.category === 'gratitude' && (
-                        <div className="space-y-4">
-                          <Field label="Reflection prompts (up to 10)" hint="Shown to the customer as writing prompts. Personal reflections are never stored in this definition.">
-                            <PromptsList value={form.grat_prompts} onChange={v => setField('grat_prompts', v)} />
-                          </Field>
-                          <div className="flex items-center gap-3">
-                            <input type="checkbox" id="grat_reflect" checked={form.grat_allow_reflection}
-                              onChange={e => setField('grat_allow_reflection', e.target.checked)} className="h-4 w-4 accent-[#f2ca50]" />
-                            <label htmlFor="grat_reflect" className="text-sm text-[#dce2f6]">Allow customer to write a personal reflection</label>
-                          </div>
-                          <p className="text-xs text-[#d0c5af]/50">Personal reflections are stored in the customer's own session record, not in this definition.</p>
-                        </div>
-                      )}
-
-                      {form.category === 'scripture_reading' && (
-                        <div className="space-y-4">
-                          <Field label="Scripture" required error={validationError?.field === 'scripture_reference' ? validationError.message : undefined}
-                            hint="Select an existing published scripture record.">
-                            <select value={form.scripture_id} onChange={e => changeScripture(e.target.value)} className={ic} disabled={scriptureLoading}>
-                              <option value="">{scriptureLoading ? 'Loading scriptures…' : 'Select a scripture'}</option>
-                              {scriptures.filter(item => item.status === 'Published' || item.id === form.scripture_id)
-                                .map(item => <option key={item.id} value={item.id}>{item.name}{item.status !== 'Published' ? ` (${item.status})` : ''}</option>)}
-                              {form.scripture_id && !scriptures.some(item => item.id === form.scripture_id) &&
-                                <option value={form.scripture_id}>Existing scripture reference</option>}
-                            </select>
-                          </Field>
-                          {scriptureLoadError && <p role="alert" className="text-xs text-rose-300">Scriptures could not be loaded: {scriptureLoadError}</p>}
-                          {form.scripture_id && (
-                            <Field label="Chapter reference" hint="Only chapters already present in the selected scripture catalogue entry are offered.">
-                              <select value={form.scripture_chapter_id} onChange={e => changeChapter(e.target.value)} className={ic} disabled={chapterLoading}>
-                                <option value="">{chapterLoading ? 'Loading chapters…' : 'No specific chapter'}</option>
-                                {chapters.filter(item => item.status === 'Published' || item.id === form.scripture_chapter_id)
-                                  .map(item => <option key={item.id} value={item.id}>Chapter {item.chapter_number}: {item.title}</option>)}
-                                {form.scripture_chapter_id && !chapters.some(item => item.id === form.scripture_chapter_id) &&
-                                  <option value={form.scripture_chapter_id}>Existing chapter reference</option>}
-                              </select>
-                            </Field>
-                          )}
-                          {form.scripture_chapter_id && (
-                            <div className="grid gap-4 sm:grid-cols-2">
-                              <Field label="Start verse (optional)">
-                                <select value={form.scripture_start_verse} onChange={e => setField('scripture_start_verse', e.target.value)} className={ic} disabled={verseLoading}>
-                                  <option value="">{verseLoading ? 'Loading verses…' : 'No start verse'}</option>
-                                  {verses.map(verse => <option key={verse} value={verse}>{verse}</option>)}
-                                  {form.scripture_start_verse && !verses.includes(Number(form.scripture_start_verse)) &&
-                                    <option value={form.scripture_start_verse}>Existing verse {form.scripture_start_verse}</option>}
-                                </select>
-                              </Field>
-                              <Field label="End verse (optional)" error={validationError?.field === 'scripture_reference' ? validationError.message : undefined}>
-                                <select value={form.scripture_end_verse} onChange={e => setField('scripture_end_verse', e.target.value)} className={ic} disabled={verseLoading}>
-                                  <option value="">{verseLoading ? 'Loading verses…' : 'No end verse'}</option>
-                                  {verses.map(verse => <option key={verse} value={verse}>{verse}</option>)}
-                                  {form.scripture_end_verse && !verses.includes(Number(form.scripture_end_verse)) &&
-                                    <option value={form.scripture_end_verse}>Existing verse {form.scripture_end_verse}</option>}
-                                </select>
-                              </Field>
-                            </div>
-                          )}
-                          {chapterLoadError && <p role="alert" className="text-xs text-rose-300">Chapter or verse references could not be loaded: {chapterLoadError}</p>}
-                          {validationError?.field === 'scripture_reference' && <p role="alert" className="text-xs text-rose-300">{validationError.message}</p>}
-                          <p className="text-xs text-[#d0c5af]/50">
-                            Scripture completion is limited to explicit manual or duration-based completion here. The customer reading-progress contract is not present in this admin repository, so this definition does not claim reading progress is integrated.
-                          </p>
-                        </div>
-                      )}
-
-                      <div className="space-y-3 border-t border-white/10 pt-4">
-                        <div>
-                          <h4 className="text-xs font-bold text-[#dce2f6]">Optional translations</h4>
-                          <p className="mt-1 text-[11px] text-[#d0c5af]/55">Original-script text and transliteration remain the source content above. Add only reviewed translations; blank languages are not stored.</p>
-                        </div>
-                        <div className="flex flex-wrap gap-2" role="group" aria-label="Translation language">
-                          {(Object.keys(languageLabels) as SadhanaContentLanguage[]).map(language => (
-                            <button key={language} type="button" onClick={() => setLocalizedLanguage(language)}
-                              aria-pressed={localizedLanguage === language}
-                              className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${localizedLanguage === language ? 'bg-[#f2ca50] text-[#3c2f00]' : 'border border-white/10 bg-[#0c1321] text-[#d0c5af]'}`}>
-                              {languageLabels[language]}
-                            </button>
-                          ))}
-                        </div>
-                        <Field label={`${languageLabels[localizedLanguage]} meaning or explanation`}
-                          error={validationError?.field === 'localized_content' ? validationError.message : undefined}>
-                          <textarea rows={2} maxLength={10000}
-                            value={form.localized_content[localizedLanguage].meaning}
-                            onChange={e => setLocalizedField('meaning', e.target.value)} className={ic} />
-                        </Field>
-                        <Field label={`${languageLabels[localizedLanguage]} ${form.category === 'mantra' ? 'chanting instructions' : 'instructions'}`}>
-                          <textarea rows={3} maxLength={10000}
-                            value={form.localized_content[localizedLanguage].instructions}
-                            onChange={e => setLocalizedField('instructions', e.target.value)} className={ic} />
-                        </Field>
-                      </div>
-                    </SectionBox>
+                    <PracticeCategoryFields form={form} setField={setField} setForm={setForm} validationError={validationError} setValidationError={setValidationError} scriptures={scriptures} scriptureLoading={scriptureLoading} scriptureLoadError={scriptureLoadError} chapters={chapters} chapterLoading={chapterLoading} chapterLoadError={chapterLoadError} verses={verses} verseLoading={verseLoading} changeScripture={changeScripture} changeChapter={changeChapter} localizedLanguage={localizedLanguage} setLocalizedLanguage={setLocalizedLanguage} setLocalizedField={setLocalizedField} />
 
                     {/* ── Section D: Media Management ── */}
                     <SectionBox title="D — Media Management">
@@ -1539,6 +1587,7 @@ export const SadhanaPracticesView: React.FC = () => {
                         <p><span className="font-semibold text-[#dce2f6]">Authorization:</span> Viewers may read. Only editors and super administrators may create, edit, activate, or archive. Role checks are enforced server-side.</p>
                       </div>
                     </SectionBox>
+                    </fieldset>
 
                     {/* ── Form actions ── */}
                     <div className="flex justify-end gap-3 border-t border-white/10 pt-4">

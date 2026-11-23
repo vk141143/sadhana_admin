@@ -1,0 +1,116 @@
+{
+  "contextOnly": true,
+  "executed": false,
+  "sha256": "62c35332a062d1c5c4dda621ca656958db693cdacf1fb048cd2bf5732de850b7",
+  "tables": [
+    "banner_images",
+    "daily_quotes",
+    "users",
+    "emotions",
+    "sadhana_progress",
+    "sadhana_practice_log",
+    "sadhana_milestones",
+    "admin_users",
+    "quote_schedules",
+    "notifications",
+    "albums",
+    "audio_tracks",
+    "support_tickets",
+    "festivals",
+    "festival_media",
+    "festival_settings",
+    "content_categories",
+    "content_chapters",
+    "content_verses",
+    "scriptures",
+    "chapters",
+    "slokas",
+    "festival_occurrences",
+    "festival_content",
+    "chant_identities",
+    "chant_admin_bindings",
+    "chant_categories",
+    "chants",
+    "chant_translations",
+    "chant_media",
+    "user_chant_favourites",
+    "chant_sessions",
+    "sadhana_practices",
+    "meditation_categories",
+    "meditation_stages",
+    "meditation_practices",
+    "meditation_practice_translations",
+    "meditation_audio_assets",
+    "meditation_session_phases",
+    "meditation_stage_practices",
+    "user_meditation_preferences",
+    "user_meditation_sessions",
+    "user_meditation_reflections",
+    "meditation_daily_recommendations"
+  ],
+  "dependencies": [
+    {
+      "table": "users",
+      "present": true
+    },
+    {
+      "table": "admin_users",
+      "present": true
+    },
+    {
+      "table": "sadhana_practices",
+      "present": true
+    },
+    {
+      "table": "scriptures",
+      "present": true
+    },
+    {
+      "table": "chapters",
+      "present": true
+    },
+    {
+      "table": "slokas",
+      "present": true
+    },
+    {
+      "table": "chant_identities",
+      "present": true
+    },
+    {
+      "table": "chant_sessions",
+      "present": true
+    },
+    {
+      "table": "user_meditation_sessions",
+      "present": true
+    },
+    {
+      "table": "sadhana_progress",
+      "present": true
+    },
+    {
+      "table": "sadhana_practice_log",
+      "present": true
+    },
+    {
+      "table": "customer_sadhana_practice_sessions",
+      "present": false
+    }
+  ],
+  "missingEvidence": [
+    "migration ledger",
+    "RLS policies",
+    "function definitions",
+    "table/column/function ACLs",
+    "trusted source provenance",
+    "configured XP amounts/caps",
+    "authenticated browser sessions"
+  ],
+  "identityNotes": [
+    "public.users.id is not auth.users.id",
+    "Legacy Sadhana user_id references auth.users",
+    "chant_sessions.user_id references chant_identities",
+    "Use exact verified Firebase UID; no customer email matching"
+  ]
+}

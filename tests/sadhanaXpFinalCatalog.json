@@ -1,0 +1,2203 @@
+{
+  "functions": [
+    {
+      "signature": "adjust_sadhana_xp(uuid,bigint,text,uuid)",
+      "arguments": "p_transaction uuid, p_delta bigint, p_reason text, p_idempotency_key uuid",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "admin_filter_sadhana_xp_customers(text,integer,integer,date,date,text)",
+      "arguments": "p_search text, p_page integer, p_level integer, p_from date, p_through date, p_category text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "admin_read_customer_sadhana_xp(text,date,date,text,integer)",
+      "arguments": "p_firebase_uid text, p_from date, p_through date, p_category text DEFAULT NULL::text, p_page integer DEFAULT 1",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "admin_read_sadhana_xp_audit(integer)",
+      "arguments": "p_page integer DEFAULT 1",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "admin_read_sadhana_xp_configuration()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "admin_sadhana_xp_achievements(text,integer)",
+      "arguments": "p_code text DEFAULT ''::text, p_page integer DEFAULT 1",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "admin_sadhana_xp_analytics(date,date,text,text)",
+      "arguments": "p_from date, p_through date, p_category text DEFAULT NULL::text, p_firebase_uid text DEFAULT NULL::text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "admin_sadhana_xp_customers(text,integer,integer)",
+      "arguments": "p_search text DEFAULT ''::text, p_page integer DEFAULT 1, p_level integer DEFAULT NULL::integer",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "admin_sadhana_xp_detail(text,date,date,text,integer)",
+      "arguments": "p_firebase_uid text, p_from date, p_through date, p_category text DEFAULT NULL::text, p_page integer DEFAULT 1",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "admin_sadhana_xp_ledger(date,date,text,uuid,integer)",
+      "arguments": "p_from date, p_through date, p_category text DEFAULT NULL::text, p_customer uuid DEFAULT NULL::uuid, p_page integer DEFAULT 1",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "admin_sadhana_xp_overview(date,date,text)",
+      "arguments": "p_from date, p_through date, p_category text DEFAULT NULL::text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "approve_sadhana_xp_reconciliation(uuid,jsonb,bigint,integer,text)",
+      "arguments": "p_customer uuid, p_expected_report jsonb, p_opening_xp bigint, p_highest_level integer, p_reference text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "attest_sadhana_xp_source(text,text,uuid,uuid,text,text,numeric,numeric,jsonb,text)",
+      "arguments": "p_firebase_uid text, p_source_kind text, p_source_id uuid, p_practice_id uuid, p_category text, p_method text, p_measured numeric, p_target numeric, p_reading_units jsonb, p_verifier_version text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "award_sadhana_xp(text,uuid,uuid)",
+      "arguments": "p_firebase_uid text, p_evidence_id uuid, p_idempotency_key uuid",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "begin_sadhana_xp_export(date,date,text,uuid,text)",
+      "arguments": "p_from date, p_through date, p_category text, p_customer uuid, p_search text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "draft_sadhana_xp_configuration(jsonb,timestamp with time zone)",
+      "arguments": "p_document jsonb, p_effective_at timestamp with time zone",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "initialize_sadhana_xp_customer(text,text,bigint,integer,text)",
+      "arguments": "p_firebase_uid text, p_timezone text, p_opening_xp bigint, p_highest_level integer, p_reconciliation_reference text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,service_role=X/xp_test_owner}"
+    },
+    {
+      "signature": "preview_sadhana_xp_eligibility(jsonb,uuid)",
+      "arguments": "p_document jsonb, p_customer uuid",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "publish_sadhana_xp_configuration(uuid,bigint)",
+      "arguments": "p_version uuid, p_expected_revision bigint",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "read_active_sadhana_xp_configuration()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,service_role=X/xp_test_owner}"
+    },
+    {
+      "signature": "read_customer_sadhana_xp(text,date,date,text,integer)",
+      "arguments": "p_verified_firebase_uid text, p_from date, p_through date, p_category text DEFAULT NULL::text, p_page integer DEFAULT 1",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,service_role=X/xp_test_owner}"
+    },
+    {
+      "signature": "read_sadhana_xp_export(uuid,uuid)",
+      "arguments": "p_token uuid, p_after uuid DEFAULT NULL::uuid",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "read_verified_customer_profile(text)",
+      "arguments": "p_firebase_uid text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,service_role=X/xp_test_owner}"
+    },
+    {
+      "signature": "record_sadhana_completion(text,uuid)",
+      "arguments": "p_firebase_uid text, p_evidence_id uuid",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "review_sadhana_xp_configuration(uuid)",
+      "arguments": "p_version uuid",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "review_sadhana_xp_history(uuid)",
+      "arguments": "p_customer uuid",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.admin_actor(boolean,boolean)",
+      "arguments": "p_write boolean DEFAULT false, p_publish boolean DEFAULT false",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.approve_reconciliation_before_033(uuid,jsonb,bigint,integer,text)",
+      "arguments": "p_customer uuid, p_expected_report jsonb, p_opening_xp bigint, p_highest_level integer, p_reference text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.approve_reconciliation_private(uuid,jsonb,bigint,integer,text)",
+      "arguments": "p_customer uuid, p_expected_report jsonb, p_opening_xp bigint, p_highest_level integer, p_reference text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.capture_balances()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.capture_level()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.configuration_history_before_033()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.customer_report(uuid,date,date,text,integer)",
+      "arguments": "p_customer uuid, p_from date, p_through date, p_category text, p_page integer",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.enforce_award_rules()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.enforce_reconciliation_calculation()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.guard_account_identity()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.guard_admin_phase_publication()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.guard_configuration()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.guard_extended_publication()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.immutable()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.lock_legacy_history()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.lock_legacy_history_before_031()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.meets_activity_requirements(uuid,jsonb,date)",
+      "arguments": "c uuid, rule jsonb, day date",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.progress(uuid,jsonb,date)",
+      "arguments": "p_customer uuid, p_config jsonb, p_today date",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.reconciliation_calculation(uuid)",
+      "arguments": "c uuid",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.reconciliation_report(uuid)",
+      "arguments": "p_customer uuid",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.reconciliation_report_before_031(uuid)",
+      "arguments": "p_customer uuid",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.refresh_progress(uuid,date)",
+      "arguments": "c uuid, today date",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.require_configuration_review()",
+      "arguments": "",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.streaks(uuid,date,date)",
+      "arguments": "p_customer uuid, p_from date, p_through date",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.validate_config(jsonb)",
+      "arguments": "d jsonb",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "sadhana_xp.validate_extended_rules(jsonb)",
+      "arguments": "d jsonb",
+      "owner": "xp_test_owner",
+      "security_definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner}"
+    },
+    {
+      "signature": "search_sadhana_xp_ledger(date,date,text,uuid,integer,text)",
+      "arguments": "p_from date, p_through date, p_category text, p_customer uuid, p_page integer, p_search text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "set_sadhana_xp_enabled(boolean,text)",
+      "arguments": "p_enabled boolean, p_reason text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    },
+    {
+      "signature": "upsert_verified_customer_profile(text,text,text,text)",
+      "arguments": "p_firebase_uid text, p_verified_email text, p_full_name text, p_mobile text",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,service_role=X/xp_test_owner}"
+    },
+    {
+      "signature": "validate_sadhana_xp_configuration(jsonb)",
+      "arguments": "p_document jsonb",
+      "owner": "xp_test_owner",
+      "security_definer": true,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{xp_test_owner=X/xp_test_owner,authenticated=X/xp_test_owner}"
+    }
+  ],
+  "tables": [
+    {
+      "relname": "accounts",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "admin_audit",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "attempts",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "completions",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "configuration_reviews",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "configurations",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "control",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "daily",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "eligibility_previews",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "evidence",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "export_items",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "exports",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "ledger",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "level_history",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "reading_claims",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "reconciliation_evidence",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "reconciliation_receipts",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "reconciliation_reviews",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "reconciliations",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "requests",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    },
+    {
+      "relname": "unlocks",
+      "relrowsecurity": true,
+      "relacl": "{xp_test_owner=arwdDxtm/xp_test_owner}"
+    }
+  ],
+  "triggers": [
+    {
+      "relation": "sadhana_xp.accounts",
+      "tgname": "xp_account_identity",
+      "definition": "CREATE TRIGGER xp_account_identity BEFORE UPDATE ON sadhana_xp.accounts FOR EACH ROW EXECUTE FUNCTION sadhana_xp.guard_account_identity()"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "tgname": "xp_capture_level",
+      "definition": "CREATE TRIGGER xp_capture_level AFTER INSERT OR UPDATE ON sadhana_xp.accounts FOR EACH ROW EXECUTE FUNCTION sadhana_xp.capture_level()"
+    },
+    {
+      "relation": "sadhana_xp.admin_audit",
+      "tgname": "xp_append_only",
+      "definition": "CREATE TRIGGER xp_append_only BEFORE DELETE OR UPDATE ON sadhana_xp.admin_audit FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.attempts",
+      "tgname": "xp_append_only",
+      "definition": "CREATE TRIGGER xp_append_only BEFORE DELETE OR UPDATE ON sadhana_xp.attempts FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.completions",
+      "tgname": "xp_append_only",
+      "definition": "CREATE TRIGGER xp_append_only BEFORE DELETE OR UPDATE ON sadhana_xp.completions FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.configuration_reviews",
+      "tgname": "xp_configuration_review_immutable",
+      "definition": "CREATE TRIGGER xp_configuration_review_immutable BEFORE DELETE OR UPDATE ON sadhana_xp.configuration_reviews FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "tgname": "xp_admin_phase_publication",
+      "definition": "CREATE TRIGGER xp_admin_phase_publication BEFORE INSERT OR UPDATE ON sadhana_xp.configurations FOR EACH ROW EXECUTE FUNCTION sadhana_xp.guard_admin_phase_publication()"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "tgname": "xp_config_immutable",
+      "definition": "CREATE TRIGGER xp_config_immutable BEFORE DELETE OR UPDATE ON sadhana_xp.configurations FOR EACH ROW EXECUTE FUNCTION sadhana_xp.guard_configuration()"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "tgname": "xp_extended_publication",
+      "definition": "CREATE TRIGGER xp_extended_publication BEFORE INSERT OR UPDATE ON sadhana_xp.configurations FOR EACH ROW EXECUTE FUNCTION sadhana_xp.guard_extended_publication()"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "tgname": "xp_require_configuration_review",
+      "definition": "CREATE TRIGGER xp_require_configuration_review BEFORE INSERT OR UPDATE ON sadhana_xp.configurations FOR EACH ROW EXECUTE FUNCTION sadhana_xp.require_configuration_review()"
+    },
+    {
+      "relation": "sadhana_xp.eligibility_previews",
+      "tgname": "xp_preview_immutable",
+      "definition": "CREATE TRIGGER xp_preview_immutable BEFORE DELETE OR UPDATE ON sadhana_xp.eligibility_previews FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "tgname": "xp_append_only",
+      "definition": "CREATE TRIGGER xp_append_only BEFORE DELETE OR UPDATE ON sadhana_xp.evidence FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "tgname": "xp_append_only",
+      "definition": "CREATE TRIGGER xp_append_only BEFORE DELETE OR UPDATE ON sadhana_xp.ledger FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "tgname": "xp_capture_balances",
+      "definition": "CREATE TRIGGER xp_capture_balances BEFORE INSERT ON sadhana_xp.ledger FOR EACH ROW EXECUTE FUNCTION sadhana_xp.capture_balances()"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "tgname": "xp_enforce_award_rules",
+      "definition": "CREATE TRIGGER xp_enforce_award_rules BEFORE INSERT ON sadhana_xp.ledger FOR EACH ROW EXECUTE FUNCTION sadhana_xp.enforce_award_rules()"
+    },
+    {
+      "relation": "sadhana_xp.level_history",
+      "tgname": "xp_level_history_immutable",
+      "definition": "CREATE TRIGGER xp_level_history_immutable BEFORE DELETE OR UPDATE ON sadhana_xp.level_history FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "tgname": "xp_append_only",
+      "definition": "CREATE TRIGGER xp_append_only BEFORE DELETE OR UPDATE ON sadhana_xp.reading_claims FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "tgname": "xp_reconciliation_evidence_immutable",
+      "definition": "CREATE TRIGGER xp_reconciliation_evidence_immutable BEFORE DELETE OR UPDATE ON sadhana_xp.reconciliation_evidence FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "tgname": "xp_reconciliation_receipt_immutable",
+      "definition": "CREATE TRIGGER xp_reconciliation_receipt_immutable BEFORE DELETE OR UPDATE ON sadhana_xp.reconciliation_receipts FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "tgname": "xp_reconciliation_reviews_immutable",
+      "definition": "CREATE TRIGGER xp_reconciliation_reviews_immutable BEFORE DELETE OR UPDATE ON sadhana_xp.reconciliation_reviews FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "tgname": "xp_append_only",
+      "definition": "CREATE TRIGGER xp_append_only BEFORE DELETE OR UPDATE ON sadhana_xp.reconciliations FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "tgname": "xp_enforce_reconciliation",
+      "definition": "CREATE TRIGGER xp_enforce_reconciliation BEFORE INSERT ON sadhana_xp.reconciliations FOR EACH ROW EXECUTE FUNCTION sadhana_xp.enforce_reconciliation_calculation()"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "tgname": "xp_append_only",
+      "definition": "CREATE TRIGGER xp_append_only BEFORE DELETE OR UPDATE ON sadhana_xp.requests FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "tgname": "xp_append_only",
+      "definition": "CREATE TRIGGER xp_append_only BEFORE DELETE OR UPDATE ON sadhana_xp.unlocks FOR EACH ROW EXECUTE FUNCTION sadhana_xp.immutable()"
+    }
+  ],
+  "constraints": [
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_balance_check",
+      "definition": "CHECK (((balance >= 0) AND (balance <= '9007199254740991'::bigint)))"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_balance_not_null",
+      "definition": "NOT NULL balance"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_highest_level_check",
+      "definition": "CHECK (((highest_level >= 1) AND (highest_level <= 10)))"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_highest_level_not_null",
+      "definition": "NOT NULL highest_level"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_history_start_not_null",
+      "definition": "NOT NULL history_start"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_pkey",
+      "definition": "PRIMARY KEY (customer_id)"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_reconciliation_reference_check",
+      "definition": "CHECK (((length(btrim(reconciliation_reference)) >= 1) AND (length(btrim(reconciliation_reference)) <= 500)))"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_reconciliation_reference_not_null",
+      "definition": "NOT NULL reconciliation_reference"
+    },
+    {
+      "relation": "sadhana_xp.accounts",
+      "conname": "accounts_timezone_not_null",
+      "definition": "NOT NULL timezone"
+    },
+    {
+      "relation": "sadhana_xp.admin_audit",
+      "conname": "admin_audit_action_not_null",
+      "definition": "NOT NULL action"
+    },
+    {
+      "relation": "sadhana_xp.admin_audit",
+      "conname": "admin_audit_admin_id_fkey",
+      "definition": "FOREIGN KEY (admin_id) REFERENCES admin_users(id)"
+    },
+    {
+      "relation": "sadhana_xp.admin_audit",
+      "conname": "admin_audit_admin_id_not_null",
+      "definition": "NOT NULL admin_id"
+    },
+    {
+      "relation": "sadhana_xp.admin_audit",
+      "conname": "admin_audit_configuration_id_fkey",
+      "definition": "FOREIGN KEY (configuration_id) REFERENCES sadhana_xp.configurations(id)"
+    },
+    {
+      "relation": "sadhana_xp.admin_audit",
+      "conname": "admin_audit_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.admin_audit",
+      "conname": "admin_audit_detail_not_null",
+      "definition": "NOT NULL detail"
+    },
+    {
+      "relation": "sadhana_xp.admin_audit",
+      "conname": "admin_audit_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.admin_audit",
+      "conname": "admin_audit_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.attempts",
+      "conname": "attempts_code_not_null",
+      "definition": "NOT NULL code"
+    },
+    {
+      "relation": "sadhana_xp.attempts",
+      "conname": "attempts_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.attempts",
+      "conname": "attempts_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.attempts",
+      "conname": "attempts_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.attempts",
+      "conname": "attempts_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.attempts",
+      "conname": "attempts_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.attempts",
+      "conname": "attempts_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['rejected'::text, 'failed'::text])))"
+    },
+    {
+      "relation": "sadhana_xp.attempts",
+      "conname": "attempts_status_not_null",
+      "definition": "NOT NULL status"
+    },
+    {
+      "relation": "sadhana_xp.completions",
+      "conname": "completions_category_not_null",
+      "definition": "NOT NULL category"
+    },
+    {
+      "relation": "sadhana_xp.completions",
+      "conname": "completions_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.completions",
+      "conname": "completions_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.completions",
+      "conname": "completions_evidence_id_fkey",
+      "definition": "FOREIGN KEY (evidence_id) REFERENCES sadhana_xp.evidence(id)"
+    },
+    {
+      "relation": "sadhana_xp.completions",
+      "conname": "completions_evidence_id_not_null",
+      "definition": "NOT NULL evidence_id"
+    },
+    {
+      "relation": "sadhana_xp.completions",
+      "conname": "completions_local_date_not_null",
+      "definition": "NOT NULL local_date"
+    },
+    {
+      "relation": "sadhana_xp.completions",
+      "conname": "completions_pkey",
+      "definition": "PRIMARY KEY (evidence_id)"
+    },
+    {
+      "relation": "sadhana_xp.completions",
+      "conname": "completions_recorded_at_not_null",
+      "definition": "NOT NULL recorded_at"
+    },
+    {
+      "relation": "sadhana_xp.completions",
+      "conname": "completions_timezone_not_null",
+      "definition": "NOT NULL timezone"
+    },
+    {
+      "relation": "sadhana_xp.configuration_reviews",
+      "conname": "configuration_reviews_configuration_id_fkey",
+      "definition": "FOREIGN KEY (configuration_id) REFERENCES sadhana_xp.configurations(id)"
+    },
+    {
+      "relation": "sadhana_xp.configuration_reviews",
+      "conname": "configuration_reviews_configuration_id_not_null",
+      "definition": "NOT NULL configuration_id"
+    },
+    {
+      "relation": "sadhana_xp.configuration_reviews",
+      "conname": "configuration_reviews_document_not_null",
+      "definition": "NOT NULL document"
+    },
+    {
+      "relation": "sadhana_xp.configuration_reviews",
+      "conname": "configuration_reviews_effective_at_not_null",
+      "definition": "NOT NULL effective_at"
+    },
+    {
+      "relation": "sadhana_xp.configuration_reviews",
+      "conname": "configuration_reviews_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.configuration_reviews",
+      "conname": "configuration_reviews_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.configuration_reviews",
+      "conname": "configuration_reviews_reviewed_at_not_null",
+      "definition": "NOT NULL reviewed_at"
+    },
+    {
+      "relation": "sadhana_xp.configuration_reviews",
+      "conname": "configuration_reviews_reviewed_by_fkey",
+      "definition": "FOREIGN KEY (reviewed_by) REFERENCES admin_users(id)"
+    },
+    {
+      "relation": "sadhana_xp.configuration_reviews",
+      "conname": "configuration_reviews_reviewed_by_not_null",
+      "definition": "NOT NULL reviewed_by"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_check",
+      "definition": "CHECK (((status = 'published'::text) = ((published_by IS NOT NULL) AND (published_at IS NOT NULL))))"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_created_by_fkey",
+      "definition": "FOREIGN KEY (created_by) REFERENCES admin_users(id)"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_created_by_not_null",
+      "definition": "NOT NULL created_by"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_document_check",
+      "definition": "CHECK ((jsonb_typeof(document) = 'object'::text))"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_document_not_null",
+      "definition": "NOT NULL document"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_effective_at_not_null",
+      "definition": "NOT NULL effective_at"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_published_by_fkey",
+      "definition": "FOREIGN KEY (published_by) REFERENCES admin_users(id)"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['draft'::text, 'published'::text])))"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_status_not_null",
+      "definition": "NOT NULL status"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_version_key",
+      "definition": "UNIQUE (version)"
+    },
+    {
+      "relation": "sadhana_xp.configurations",
+      "conname": "configurations_version_not_null",
+      "definition": "NOT NULL version"
+    },
+    {
+      "relation": "sadhana_xp.control",
+      "conname": "control_awards_enabled_not_null",
+      "definition": "NOT NULL awards_enabled"
+    },
+    {
+      "relation": "sadhana_xp.control",
+      "conname": "control_id_check",
+      "definition": "CHECK ((id = 1))"
+    },
+    {
+      "relation": "sadhana_xp.control",
+      "conname": "control_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.control",
+      "conname": "control_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.control",
+      "conname": "control_revision_not_null",
+      "definition": "NOT NULL revision"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_check",
+      "definition": "CHECK ((completion = (((\nCASE\n    WHEN meditation THEN 35\n    ELSE 0\nEND +\nCASE\n    WHEN japa THEN 35\n    ELSE 0\nEND) +\nCASE\n    WHEN mantra THEN 20\n    ELSE 0\nEND) +\nCASE\n    WHEN gratitude THEN 10\n    ELSE 0\nEND)))"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_check1",
+      "definition": "CHECK ((complete = (completion >= 60)))"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_complete_not_null",
+      "definition": "NOT NULL complete"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_completion_check",
+      "definition": "CHECK (((completion >= 0) AND (completion <= 100)))"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_completion_not_null",
+      "definition": "NOT NULL completion"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_formula_version_check",
+      "definition": "CHECK ((formula_version = 1))"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_formula_version_not_null",
+      "definition": "NOT NULL formula_version"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_gratitude_not_null",
+      "definition": "NOT NULL gratitude"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_japa_not_null",
+      "definition": "NOT NULL japa"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_local_date_not_null",
+      "definition": "NOT NULL local_date"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_mantra_not_null",
+      "definition": "NOT NULL mantra"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_meditation_not_null",
+      "definition": "NOT NULL meditation"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_pkey",
+      "definition": "PRIMARY KEY (customer_id, local_date)"
+    },
+    {
+      "relation": "sadhana_xp.daily",
+      "conname": "daily_scripture_reading_not_null",
+      "definition": "NOT NULL scripture_reading"
+    },
+    {
+      "relation": "sadhana_xp.eligibility_previews",
+      "conname": "eligibility_previews_admin_id_fkey",
+      "definition": "FOREIGN KEY (admin_id) REFERENCES admin_users(id)"
+    },
+    {
+      "relation": "sadhana_xp.eligibility_previews",
+      "conname": "eligibility_previews_admin_id_not_null",
+      "definition": "NOT NULL admin_id"
+    },
+    {
+      "relation": "sadhana_xp.eligibility_previews",
+      "conname": "eligibility_previews_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.eligibility_previews",
+      "conname": "eligibility_previews_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.eligibility_previews",
+      "conname": "eligibility_previews_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.eligibility_previews",
+      "conname": "eligibility_previews_document_not_null",
+      "definition": "NOT NULL document"
+    },
+    {
+      "relation": "sadhana_xp.eligibility_previews",
+      "conname": "eligibility_previews_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.eligibility_previews",
+      "conname": "eligibility_previews_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.eligibility_previews",
+      "conname": "eligibility_previews_result_not_null",
+      "definition": "NOT NULL result"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_category_check",
+      "definition": "CHECK ((category = ANY (ARRAY['meditation'::text, 'japa'::text, 'mantra'::text, 'gratitude'::text, 'scripture_reading'::text])))"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_category_not_null",
+      "definition": "NOT NULL category"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_customer_id_source_kind_source_id_key",
+      "definition": "UNIQUE (customer_id, source_kind, source_id)"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_measured_check",
+      "definition": "CHECK (((measured >= (0)::numeric) AND (measured <= '9007199254740991'::numeric)))"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_measured_not_null",
+      "definition": "NOT NULL measured"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_method_check",
+      "definition": "CHECK ((method = ANY (ARRAY['duration'::text, 'repetitions'::text, 'listening'::text, 'entries'::text, 'reading'::text])))"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_method_not_null",
+      "definition": "NOT NULL method"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_practice_id_fkey",
+      "definition": "FOREIGN KEY (practice_id) REFERENCES sadhana_practices(id)"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_practice_id_not_null",
+      "definition": "NOT NULL practice_id"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_reading_units_check",
+      "definition": "CHECK (((jsonb_typeof(reading_units) = 'array'::text) AND (jsonb_array_length(reading_units) <= 1000)))"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_reading_units_not_null",
+      "definition": "NOT NULL reading_units"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_source_id_not_null",
+      "definition": "NOT NULL source_id"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_source_kind_check",
+      "definition": "CHECK ((source_kind = ANY (ARRAY['meditation_session'::text, 'chant_session'::text, 'sadhana_session'::text])))"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_source_kind_not_null",
+      "definition": "NOT NULL source_kind"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_target_check",
+      "definition": "CHECK (((target > (0)::numeric) AND (target <= '9007199254740991'::numeric)))"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_target_not_null",
+      "definition": "NOT NULL target"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_verified_at_not_null",
+      "definition": "NOT NULL verified_at"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_verifier_version_check",
+      "definition": "CHECK (((length(btrim(verifier_version)) >= 1) AND (length(btrim(verifier_version)) <= 100)))"
+    },
+    {
+      "relation": "sadhana_xp.evidence",
+      "conname": "evidence_verifier_version_not_null",
+      "definition": "NOT NULL verifier_version"
+    },
+    {
+      "relation": "sadhana_xp.export_items",
+      "conname": "export_items_event_id_fkey",
+      "definition": "FOREIGN KEY (event_id) REFERENCES sadhana_xp.ledger(id)"
+    },
+    {
+      "relation": "sadhana_xp.export_items",
+      "conname": "export_items_event_id_not_null",
+      "definition": "NOT NULL event_id"
+    },
+    {
+      "relation": "sadhana_xp.export_items",
+      "conname": "export_items_export_id_fkey",
+      "definition": "FOREIGN KEY (export_id) REFERENCES sadhana_xp.exports(id) ON DELETE CASCADE"
+    },
+    {
+      "relation": "sadhana_xp.export_items",
+      "conname": "export_items_export_id_not_null",
+      "definition": "NOT NULL export_id"
+    },
+    {
+      "relation": "sadhana_xp.export_items",
+      "conname": "export_items_pkey",
+      "definition": "PRIMARY KEY (export_id, event_id)"
+    },
+    {
+      "relation": "sadhana_xp.exports",
+      "conname": "exports_admin_id_fkey",
+      "definition": "FOREIGN KEY (admin_id) REFERENCES admin_users(id)"
+    },
+    {
+      "relation": "sadhana_xp.exports",
+      "conname": "exports_admin_id_not_null",
+      "definition": "NOT NULL admin_id"
+    },
+    {
+      "relation": "sadhana_xp.exports",
+      "conname": "exports_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.exports",
+      "conname": "exports_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.exports",
+      "conname": "exports_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_adjustment_key_key",
+      "definition": "UNIQUE (adjustment_key)"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_adjustment_of_fkey",
+      "definition": "FOREIGN KEY (adjustment_of) REFERENCES sadhana_xp.ledger(id)"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_admin_id_fkey",
+      "definition": "FOREIGN KEY (admin_id) REFERENCES admin_users(id)"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_category_check",
+      "definition": "CHECK ((category = ANY (ARRAY['meditation'::text, 'japa'::text, 'mantra'::text, 'gratitude'::text, 'scripture_reading'::text])))"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_check",
+      "definition": "CHECK ((((kind = 'award'::text) AND (category IS NOT NULL) AND (evidence_id IS NOT NULL) AND (configuration_id IS NOT NULL) AND (xp_amount >= 0) AND (adjustment_of IS NULL) AND (admin_id IS NULL) AND (reference IS NULL)) OR ((kind = 'opening'::text) AND (category IS NULL) AND (evidence_id IS NULL) AND (configuration_id IS NULL) AND (xp_amount >= 0) AND (reference IS NOT NULL) AND (adjustment_of IS NULL) AND (admin_id IS NULL)) OR ((kind = 'adjustment'::text) AND (category IS NULL) AND (evidence_id IS NULL) AND (configuration_id IS NULL) AND (xp_amount <> 0) AND (length(btrim(reference)) >= 10) AND (adjustment_of IS NOT NULL) AND (admin_id IS NOT NULL) AND (adjustment_key IS NOT NULL) AND (balance_before IS NOT NULL) AND (balance_after = (balance_before + xp_amount)))))"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_configuration_id_fkey",
+      "definition": "FOREIGN KEY (configuration_id) REFERENCES sadhana_xp.configurations(id)"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_evidence_id_fkey",
+      "definition": "FOREIGN KEY (evidence_id) REFERENCES sadhana_xp.evidence(id)"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_evidence_id_key",
+      "definition": "UNIQUE (evidence_id)"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_kind_check",
+      "definition": "CHECK ((kind = ANY (ARRAY['award'::text, 'opening'::text, 'adjustment'::text])))"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_kind_not_null",
+      "definition": "NOT NULL kind"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_local_date_not_null",
+      "definition": "NOT NULL local_date"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_timezone_not_null",
+      "definition": "NOT NULL timezone"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_xp_amount_check",
+      "definition": "CHECK (((xp_amount >= '-9007199254740991'::bigint) AND (xp_amount <= '9007199254740991'::bigint)))"
+    },
+    {
+      "relation": "sadhana_xp.ledger",
+      "conname": "ledger_xp_amount_not_null",
+      "definition": "NOT NULL xp_amount"
+    },
+    {
+      "relation": "sadhana_xp.level_history",
+      "conname": "level_history_achieved_level_check",
+      "definition": "CHECK (((achieved_level >= 1) AND (achieved_level <= 10)))"
+    },
+    {
+      "relation": "sadhana_xp.level_history",
+      "conname": "level_history_achieved_level_not_null",
+      "definition": "NOT NULL achieved_level"
+    },
+    {
+      "relation": "sadhana_xp.level_history",
+      "conname": "level_history_check",
+      "definition": "CHECK (((previous_level IS NULL) OR (achieved_level > previous_level)))"
+    },
+    {
+      "relation": "sadhana_xp.level_history",
+      "conname": "level_history_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.level_history",
+      "conname": "level_history_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.level_history",
+      "conname": "level_history_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.level_history",
+      "conname": "level_history_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.level_history",
+      "conname": "level_history_recorded_at_not_null",
+      "definition": "NOT NULL recorded_at"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_chapter_id_fkey",
+      "definition": "FOREIGN KEY (chapter_id) REFERENCES chapters(id)"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_chapter_id_not_null",
+      "definition": "NOT NULL chapter_id"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_ledger_id_fkey",
+      "definition": "FOREIGN KEY (ledger_id) REFERENCES sadhana_xp.ledger(id)"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_ledger_id_not_null",
+      "definition": "NOT NULL ledger_id"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_pkey",
+      "definition": "PRIMARY KEY (customer_id, sloka_id)"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_scripture_id_fkey",
+      "definition": "FOREIGN KEY (scripture_id) REFERENCES scriptures(id)"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_scripture_id_not_null",
+      "definition": "NOT NULL scripture_id"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_sloka_id_fkey",
+      "definition": "FOREIGN KEY (sloka_id) REFERENCES slokas(id)"
+    },
+    {
+      "relation": "sadhana_xp.reading_claims",
+      "conname": "reading_claims_sloka_id_not_null",
+      "definition": "NOT NULL sloka_id"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_event_at_not_null",
+      "definition": "NOT NULL event_at"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_identity_verified_not_null",
+      "definition": "NOT NULL identity_verified"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_overlap_keys_check",
+      "definition": "CHECK ((cardinality(overlap_keys) > 0))"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_overlap_keys_not_null",
+      "definition": "NOT NULL overlap_keys"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_previously_rewarded_not_null",
+      "definition": "NOT NULL previously_rewarded"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_provenance_reference_check",
+      "definition": "CHECK ((length(btrim(provenance_reference)) >= 20))"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_provenance_reference_not_null",
+      "definition": "NOT NULL provenance_reference"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_server_owned_not_null",
+      "definition": "NOT NULL server_owned"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_source_id_not_null",
+      "definition": "NOT NULL source_id"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_source_system_not_null",
+      "definition": "NOT NULL source_system"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_source_system_source_id_key",
+      "definition": "UNIQUE (source_system, source_id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_timestamp_verified_not_null",
+      "definition": "NOT NULL timestamp_verified"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_verified_firebase_uid_not_null",
+      "definition": "NOT NULL verified_firebase_uid"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_xp_check",
+      "definition": "CHECK (((xp >= 0) AND (xp <= '9007199254740991'::bigint)))"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_evidence",
+      "conname": "reconciliation_evidence_xp_not_null",
+      "definition": "NOT NULL xp"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "conname": "reconciliation_receipts_approval_id_fkey",
+      "definition": "FOREIGN KEY (approval_id) REFERENCES sadhana_xp.reconciliations(id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "conname": "reconciliation_receipts_approval_id_key",
+      "definition": "UNIQUE (approval_id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "conname": "reconciliation_receipts_approval_id_not_null",
+      "definition": "NOT NULL approval_id"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "conname": "reconciliation_receipts_approved_by_fkey",
+      "definition": "FOREIGN KEY (approved_by) REFERENCES admin_users(id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "conname": "reconciliation_receipts_approved_by_not_null",
+      "definition": "NOT NULL approved_by"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "conname": "reconciliation_receipts_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "conname": "reconciliation_receipts_pkey",
+      "definition": "PRIMARY KEY (review_id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "conname": "reconciliation_receipts_request_not_null",
+      "definition": "NOT NULL request"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "conname": "reconciliation_receipts_review_id_fkey",
+      "definition": "FOREIGN KEY (review_id) REFERENCES sadhana_xp.reconciliation_reviews(id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_receipts",
+      "conname": "reconciliation_receipts_review_id_not_null",
+      "definition": "NOT NULL review_id"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "conname": "reconciliation_reviews_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "conname": "reconciliation_reviews_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "conname": "reconciliation_reviews_expires_at_not_null",
+      "definition": "NOT NULL expires_at"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "conname": "reconciliation_reviews_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "conname": "reconciliation_reviews_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "conname": "reconciliation_reviews_private_report_not_null",
+      "definition": "NOT NULL private_report"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "conname": "reconciliation_reviews_reviewed_at_not_null",
+      "definition": "NOT NULL reviewed_at"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "conname": "reconciliation_reviews_reviewed_by_fkey",
+      "definition": "FOREIGN KEY (reviewed_by) REFERENCES admin_users(id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "conname": "reconciliation_reviews_reviewed_by_not_null",
+      "definition": "NOT NULL reviewed_by"
+    },
+    {
+      "relation": "sadhana_xp.reconciliation_reviews",
+      "conname": "reconciliation_reviews_summary_not_null",
+      "definition": "NOT NULL summary"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_approved_by_fkey",
+      "definition": "FOREIGN KEY (approved_by) REFERENCES admin_users(id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_approved_by_not_null",
+      "definition": "NOT NULL approved_by"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_cutoff_not_null",
+      "definition": "NOT NULL cutoff"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_highest_level_check",
+      "definition": "CHECK (((highest_level >= 1) AND (highest_level <= 10)))"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_highest_level_not_null",
+      "definition": "NOT NULL highest_level"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_opening_xp_check",
+      "definition": "CHECK (((opening_xp >= 0) AND (opening_xp <= '9007199254740991'::bigint)))"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_opening_xp_not_null",
+      "definition": "NOT NULL opening_xp"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_reference_check",
+      "definition": "CHECK ((length(btrim(reference)) >= 20))"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_reference_not_null",
+      "definition": "NOT NULL reference"
+    },
+    {
+      "relation": "sadhana_xp.reconciliations",
+      "conname": "reconciliations_report_not_null",
+      "definition": "NOT NULL report"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "conname": "requests_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "conname": "requests_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "conname": "requests_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "conname": "requests_evidence_id_fkey",
+      "definition": "FOREIGN KEY (evidence_id) REFERENCES sadhana_xp.evidence(id)"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "conname": "requests_evidence_id_not_null",
+      "definition": "NOT NULL evidence_id"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "conname": "requests_idempotency_key_not_null",
+      "definition": "NOT NULL idempotency_key"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "conname": "requests_ledger_id_fkey",
+      "definition": "FOREIGN KEY (ledger_id) REFERENCES sadhana_xp.ledger(id)"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "conname": "requests_ledger_id_not_null",
+      "definition": "NOT NULL ledger_id"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "conname": "requests_pkey",
+      "definition": "PRIMARY KEY (customer_id, idempotency_key)"
+    },
+    {
+      "relation": "sadhana_xp.requests",
+      "conname": "requests_response_not_null",
+      "definition": "NOT NULL response"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_average_at_unlock_check",
+      "definition": "CHECK (((average_at_unlock >= (0)::numeric) AND (average_at_unlock <= (100)::numeric)))"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_average_at_unlock_not_null",
+      "definition": "NOT NULL average_at_unlock"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_code_check",
+      "definition": "CHECK (((length(code) >= 1) AND (length(code) <= 100)))"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_code_not_null",
+      "definition": "NOT NULL code"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_configuration_id_fkey",
+      "definition": "FOREIGN KEY (configuration_id) REFERENCES sadhana_xp.configurations(id)"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_configuration_id_not_null",
+      "definition": "NOT NULL configuration_id"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_consistency_at_unlock_check",
+      "definition": "CHECK ((consistency_at_unlock >= 0))"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_consistency_at_unlock_not_null",
+      "definition": "NOT NULL consistency_at_unlock"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_created_at_not_null",
+      "definition": "NOT NULL created_at"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_customer_id_code_key",
+      "definition": "UNIQUE (customer_id, code)"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_customer_id_fkey",
+      "definition": "FOREIGN KEY (customer_id) REFERENCES users(id)"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_customer_id_not_null",
+      "definition": "NOT NULL customer_id"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_definition_not_null",
+      "definition": "NOT NULL definition"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_id_not_null",
+      "definition": "NOT NULL id"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_xp_at_unlock_check",
+      "definition": "CHECK ((xp_at_unlock >= 0))"
+    },
+    {
+      "relation": "sadhana_xp.unlocks",
+      "conname": "unlocks_xp_at_unlock_not_null",
+      "definition": "NOT NULL xp_at_unlock"
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "accounts",
+      "indexname": "accounts_pkey",
+      "indexdef": "CREATE UNIQUE INDEX accounts_pkey ON sadhana_xp.accounts USING btree (customer_id)"
+    },
+    {
+      "tablename": "admin_audit",
+      "indexname": "admin_audit_pkey",
+      "indexdef": "CREATE UNIQUE INDEX admin_audit_pkey ON sadhana_xp.admin_audit USING btree (id)"
+    },
+    {
+      "tablename": "attempts",
+      "indexname": "attempts_pkey",
+      "indexdef": "CREATE UNIQUE INDEX attempts_pkey ON sadhana_xp.attempts USING btree (id)"
+    },
+    {
+      "tablename": "attempts",
+      "indexname": "xp_attempts_customer_time",
+      "indexdef": "CREATE INDEX xp_attempts_customer_time ON sadhana_xp.attempts USING btree (customer_id, created_at DESC)"
+    },
+    {
+      "tablename": "completions",
+      "indexname": "completions_pkey",
+      "indexdef": "CREATE UNIQUE INDEX completions_pkey ON sadhana_xp.completions USING btree (evidence_id)"
+    },
+    {
+      "tablename": "configuration_reviews",
+      "indexname": "configuration_reviews_pkey",
+      "indexdef": "CREATE UNIQUE INDEX configuration_reviews_pkey ON sadhana_xp.configuration_reviews USING btree (id)"
+    },
+    {
+      "tablename": "configuration_reviews",
+      "indexname": "xp_configuration_review_version",
+      "indexdef": "CREATE INDEX xp_configuration_review_version ON sadhana_xp.configuration_reviews USING btree (configuration_id, reviewed_at DESC)"
+    },
+    {
+      "tablename": "configurations",
+      "indexname": "configurations_pkey",
+      "indexdef": "CREATE UNIQUE INDEX configurations_pkey ON sadhana_xp.configurations USING btree (id)"
+    },
+    {
+      "tablename": "configurations",
+      "indexname": "configurations_version_key",
+      "indexdef": "CREATE UNIQUE INDEX configurations_version_key ON sadhana_xp.configurations USING btree (version)"
+    },
+    {
+      "tablename": "configurations",
+      "indexname": "xp_configuration_effective",
+      "indexdef": "CREATE UNIQUE INDEX xp_configuration_effective ON sadhana_xp.configurations USING btree (effective_at) WHERE (status = 'published'::text)"
+    },
+    {
+      "tablename": "control",
+      "indexname": "control_pkey",
+      "indexdef": "CREATE UNIQUE INDEX control_pkey ON sadhana_xp.control USING btree (id)"
+    },
+    {
+      "tablename": "daily",
+      "indexname": "daily_pkey",
+      "indexdef": "CREATE UNIQUE INDEX daily_pkey ON sadhana_xp.daily USING btree (customer_id, local_date)"
+    },
+    {
+      "tablename": "eligibility_previews",
+      "indexname": "eligibility_previews_pkey",
+      "indexdef": "CREATE UNIQUE INDEX eligibility_previews_pkey ON sadhana_xp.eligibility_previews USING btree (id)"
+    },
+    {
+      "tablename": "eligibility_previews",
+      "indexname": "xp_preview_customer",
+      "indexdef": "CREATE INDEX xp_preview_customer ON sadhana_xp.eligibility_previews USING btree (customer_id, created_at DESC)"
+    },
+    {
+      "tablename": "evidence",
+      "indexname": "evidence_customer_id_source_kind_source_id_key",
+      "indexdef": "CREATE UNIQUE INDEX evidence_customer_id_source_kind_source_id_key ON sadhana_xp.evidence USING btree (customer_id, source_kind, source_id)"
+    },
+    {
+      "tablename": "evidence",
+      "indexname": "evidence_pkey",
+      "indexdef": "CREATE UNIQUE INDEX evidence_pkey ON sadhana_xp.evidence USING btree (id)"
+    },
+    {
+      "tablename": "export_items",
+      "indexname": "export_items_pkey",
+      "indexdef": "CREATE UNIQUE INDEX export_items_pkey ON sadhana_xp.export_items USING btree (export_id, event_id)"
+    },
+    {
+      "tablename": "exports",
+      "indexname": "exports_pkey",
+      "indexdef": "CREATE UNIQUE INDEX exports_pkey ON sadhana_xp.exports USING btree (id)"
+    },
+    {
+      "tablename": "ledger",
+      "indexname": "ledger_adjustment_key_key",
+      "indexdef": "CREATE UNIQUE INDEX ledger_adjustment_key_key ON sadhana_xp.ledger USING btree (adjustment_key)"
+    },
+    {
+      "tablename": "ledger",
+      "indexname": "ledger_evidence_id_key",
+      "indexdef": "CREATE UNIQUE INDEX ledger_evidence_id_key ON sadhana_xp.ledger USING btree (evidence_id)"
+    },
+    {
+      "tablename": "ledger",
+      "indexname": "ledger_pkey",
+      "indexdef": "CREATE UNIQUE INDEX ledger_pkey ON sadhana_xp.ledger USING btree (id)"
+    },
+    {
+      "tablename": "ledger",
+      "indexname": "xp_activity_history",
+      "indexdef": "CREATE INDEX xp_activity_history ON sadhana_xp.ledger USING btree (category, local_date) WHERE (kind = 'award'::text)"
+    },
+    {
+      "tablename": "ledger",
+      "indexname": "xp_customer_history",
+      "indexdef": "CREATE INDEX xp_customer_history ON sadhana_xp.ledger USING btree (customer_id, created_at DESC, id)"
+    },
+    {
+      "tablename": "ledger",
+      "indexname": "xp_one_opening",
+      "indexdef": "CREATE UNIQUE INDEX xp_one_opening ON sadhana_xp.ledger USING btree (customer_id) WHERE (kind = 'opening'::text)"
+    },
+    {
+      "tablename": "level_history",
+      "indexname": "level_history_pkey",
+      "indexdef": "CREATE UNIQUE INDEX level_history_pkey ON sadhana_xp.level_history USING btree (id)"
+    },
+    {
+      "tablename": "level_history",
+      "indexname": "xp_level_history_customer",
+      "indexdef": "CREATE INDEX xp_level_history_customer ON sadhana_xp.level_history USING btree (customer_id, recorded_at DESC)"
+    },
+    {
+      "tablename": "reading_claims",
+      "indexname": "reading_claims_pkey",
+      "indexdef": "CREATE UNIQUE INDEX reading_claims_pkey ON sadhana_xp.reading_claims USING btree (customer_id, sloka_id)"
+    },
+    {
+      "tablename": "reading_claims",
+      "indexname": "xp_reading_scripture",
+      "indexdef": "CREATE INDEX xp_reading_scripture ON sadhana_xp.reading_claims USING btree (scripture_id, customer_id)"
+    },
+    {
+      "tablename": "reconciliation_evidence",
+      "indexname": "reconciliation_evidence_pkey",
+      "indexdef": "CREATE UNIQUE INDEX reconciliation_evidence_pkey ON sadhana_xp.reconciliation_evidence USING btree (id)"
+    },
+    {
+      "tablename": "reconciliation_evidence",
+      "indexname": "reconciliation_evidence_source_system_source_id_key",
+      "indexdef": "CREATE UNIQUE INDEX reconciliation_evidence_source_system_source_id_key ON sadhana_xp.reconciliation_evidence USING btree (source_system, source_id)"
+    },
+    {
+      "tablename": "reconciliation_evidence",
+      "indexname": "xp_reconciliation_evidence_customer",
+      "indexdef": "CREATE INDEX xp_reconciliation_evidence_customer ON sadhana_xp.reconciliation_evidence USING btree (customer_id)"
+    },
+    {
+      "tablename": "reconciliation_receipts",
+      "indexname": "reconciliation_receipts_approval_id_key",
+      "indexdef": "CREATE UNIQUE INDEX reconciliation_receipts_approval_id_key ON sadhana_xp.reconciliation_receipts USING btree (approval_id)"
+    },
+    {
+      "tablename": "reconciliation_receipts",
+      "indexname": "reconciliation_receipts_pkey",
+      "indexdef": "CREATE UNIQUE INDEX reconciliation_receipts_pkey ON sadhana_xp.reconciliation_receipts USING btree (review_id)"
+    },
+    {
+      "tablename": "reconciliation_reviews",
+      "indexname": "reconciliation_reviews_pkey",
+      "indexdef": "CREATE UNIQUE INDEX reconciliation_reviews_pkey ON sadhana_xp.reconciliation_reviews USING btree (id)"
+    },
+    {
+      "tablename": "reconciliation_reviews",
+      "indexname": "xp_reconciliation_reviews_customer",
+      "indexdef": "CREATE INDEX xp_reconciliation_reviews_customer ON sadhana_xp.reconciliation_reviews USING btree (customer_id, reviewed_at DESC)"
+    },
+    {
+      "tablename": "reconciliations",
+      "indexname": "reconciliations_pkey",
+      "indexdef": "CREATE UNIQUE INDEX reconciliations_pkey ON sadhana_xp.reconciliations USING btree (id)"
+    },
+    {
+      "tablename": "requests",
+      "indexname": "requests_pkey",
+      "indexdef": "CREATE UNIQUE INDEX requests_pkey ON sadhana_xp.requests USING btree (customer_id, idempotency_key)"
+    },
+    {
+      "tablename": "unlocks",
+      "indexname": "unlocks_customer_id_code_key",
+      "indexdef": "CREATE UNIQUE INDEX unlocks_customer_id_code_key ON sadhana_xp.unlocks USING btree (customer_id, code)"
+    },
+    {
+      "tablename": "unlocks",
+      "indexname": "unlocks_pkey",
+      "indexdef": "CREATE UNIQUE INDEX unlocks_pkey ON sadhana_xp.unlocks USING btree (id)"
+    }
+  ],
+  "privacyFinding": false
+}

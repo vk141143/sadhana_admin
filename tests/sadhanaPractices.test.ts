@@ -1,4 +1,4 @@
-import { emptyForm, formFromPractice, inputFromForm, switchPracticeCategory } from '../src/views/cms/SadhanaPracticesView';
+import { emptyForm, formFromPractice, inputFromForm, switchPracticeCategory, updateFromForm } from '../src/views/cms/SadhanaPracticesView';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -168,36 +168,14 @@ test('creates a valid practice with a stable slug and inactive default', async (
   assert.equal((body.practice as SadhanaPractice).is_active, false);
 });
 
-test('validates meditation session types and configured duration presets', () => {
-  const parsed = parsePracticeCreate({
-    name: 'Quiet Breath',
-    category: 'meditation',
-    practice_mode: 'timer',
-    target_type: 'duration',
-    target_count: 10,
-    completion_rule: 'timer_elapsed',
-    meditation_type: 'breath_awareness',
-    default_duration_seconds: 300,
-    available_durations_seconds: [180, 300, 600],
-  });
-  assert.equal(parsed.meditation_type, 'breath_awareness');
-  assert.equal(parsed.default_duration_seconds, 300);
-  assert.deepEqual(parsed.available_durations_seconds, [180, 300, 600]);
-  assert.throws(() => parsePracticeCreate({
-    name: 'Invalid Duration',
-    category: 'meditation',
-    practice_mode: 'timer',
-    target_type: 'duration',
-    target_count: 10,
-    completion_rule: 'timer_elapsed',
-    default_duration_seconds: 301,
-    available_durations_seconds: [180, 300, 300],
-  }), SadhanaPracticeValidationError);
-  assert.throws(() => parsePracticeCreate({
-    name: 'Unsupported Type',
-    category: 'meditation',
-    meditation_type: 'chanting',
-  }), SadhanaPracticeValidationError);
+test('practice persistence never sends Meditation Library runtime columns absent from the live schema', () => {
+  const parsed = parsePracticeCreate({ name: 'Quiet Breath', category: 'meditation', duration_minutes: 5,
+    category_config: { meditation_style: 'breathing', is_guided: false } });
+  assert.equal(parsed.duration_minutes, 5);
+  for (const key of ['meditation_type', 'default_duration_seconds', 'available_durations_seconds', 'requires_audio', 'has_ambient_audio', 'has_bell', 'allow_silent_mode']) {
+    assert.equal(Object.hasOwn(parsed, key), false);
+    assert.throws(() => parsePracticeCreate({ name: 'Invalid column', category: 'meditation', [key]: true }), SadhanaPracticeValidationError);
+  }
 });
 
 test('edits practice instructions and category without changing the definition ID', async () => {
@@ -733,4 +711,42 @@ test('partial category configuration patches retain unrelated keys', async () =>
   assert.equal(config.breathing_guidance, 'Keep this');
   assert.equal(config.custom_setting, true);
   assert.equal(config.begin_instructions, 'Sit comfortably');
+});
+
+test('editing and switching categories isolates original JSON and does not hydrate another category', () => {
+  const original = { ...practiceRow, category: 'japa' as const, category_config: { mantra_text: 'Japa only', counter_enabled: true, mala_counter: true, custom: 'Keep only here' } };
+  const form = formFromPractice(original);
+  assert.equal(form.mantra_text, '');
+  const mantra = switchPracticeCategory(form, 'mantra');
+  assert.equal(inputFromForm(mantra).category_config?.['custom'], undefined);
+  assert.equal(inputFromForm(mantra).category_config?.['counter_enabled'], undefined);
+  const returned = switchPracticeCategory(switchPracticeCategory(mantra, 'gratitude'), 'japa');
+  assert.equal(returned.japa_mantra, 'Japa only');
+  assert.equal(returned.original_config.custom, 'Keep only here');
+  form.subtitle = 'Only this changed';
+  assert.deepEqual(updateFromForm(form, original), { subtitle: 'Only this changed' });
+});
+
+test('backend never merges the previous category into a changed category', async () => {
+  const { handler, rows } = makeHarness();
+  rows.set(practiceId, { ...practiceRow, category_config: { is_guided: true, breathing_guidance: 'Do not leak', custom: 'old category' } });
+  const response = await handler(new Request(`https://example.test/sadhana-practices?id=${practiceId}`, {
+    method:'PATCH', headers:{Authorization:'Bearer admin'}, body:JSON.stringify({category:'gratitude', category_config:{prompts:['Today?'],allow_personal_reflection:true}}),
+  }));
+  assert.equal(response.status,200);
+  assert.deepEqual((await response.json()).practice.category_config,{prompts:['Today?'],allow_personal_reflection:true});
+});
+
+test('blank translations clear only that category and large supported translations are accepted', async () => {
+  const { handler, rows } = makeHarness();
+  rows.set(practiceId,{...practiceRow,category_config:{is_guided:false,localized_content:{en:{meaning:'Old'}}}});
+  const response = await handler(new Request(`https://example.test/sadhana-practices?id=${practiceId}`,{
+    method:'PATCH', headers:{Authorization:'Bearer admin'},body:JSON.stringify({category:'meditation',category_config:{localized_content:{en:{meaning:' '}}}}),
+  }));
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).practice.category_config.localized_content,null);
+  const large = await handler(new Request('https://example.test/sadhana-practices',{
+    method:'POST',headers:{Authorization:'Bearer admin'},body:JSON.stringify({name:'Translations',category:'meditation',category_config:{is_guided:false,localized_content:{en:{meaning:'x'.repeat(9000),instructions:'y'.repeat(9000)},te:{meaning:'z'.repeat(9000)}}}}),
+  }));
+  assert.equal(large.status,201);
 });

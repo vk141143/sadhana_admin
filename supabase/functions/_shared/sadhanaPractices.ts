@@ -52,7 +52,7 @@ function reply(body: unknown, status = 200): Response {
 
 async function parseRequestBody(request: Request): Promise<unknown> {
   const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > 20000) {
+  if (new TextEncoder().encode(text).byteLength > 256000) {
     throw new SadhanaPracticeValidationError('Request body is too large.');
   }
   try {
@@ -165,8 +165,12 @@ export function createSadhanaPracticesHandler(
           'category', 'practice_mode', 'target_type', 'target_count', 'completion_rule',
           'category_config', 'guided_audio_url', 'media_type', 'media_url',
         ].some(field => Object.hasOwn(input, field)) || input.is_active === true;
-        // JSONB updates replace the entire object; preserve keys absent from a patch.
-        if (isRecord(input.category_config)) {
+        const categoryChanged = input.category !== undefined && input.category !== current.data.category;
+        if (categoryChanged && !Object.hasOwn(input, 'category_config')) {
+          return reply({ error: 'Provide the new category configuration when changing category.' }, 400);
+        }
+        // Retain unknown keys only within the same category, never across categories.
+        if (!categoryChanged && isRecord(input.category_config)) {
           input.category_config = {
             ...current.data.category_config,
             ...input.category_config,
@@ -174,6 +178,10 @@ export function createSadhanaPracticesHandler(
         }
         const merged = { ...current.data, ...input };
         validatePracticeBehavior(merged, validatesBehavior);
+        if (merged.is_active && merged.category === 'scripture_reading' &&
+            (!isRecord(merged.category_config) || !merged.category_config.chapter_id)) {
+          return reply({ error: 'Choose a published chapter before activating this reading practice.' }, 400);
+        }
         if (validatesBehavior) {
           const referenceFailure = await validateScriptureReference(
             repository, merged.category, merged.category_config,

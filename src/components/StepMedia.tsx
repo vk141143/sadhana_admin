@@ -27,7 +27,7 @@ export const StepMedia: React.FC<Props> = ({ onUploading, festivalId, festivalSl
   );
 
   const uploadFiles = async (e: React.ChangeEvent<HTMLInputElement>, type: UploadKey) => {
-    const files = Array.from(e.target.files || []);
+    const files = Array.from<File>(e.target.files || []);
     if (!files.length || !festivalId) return;
     try {
       setUploading(type); onUploading(true); setMessage('');

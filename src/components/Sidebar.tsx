@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AudioWaveform } from 'lucide-react';
 import { NavigationTab } from '../types';
 import { ADMIN_PROFILE } from '../data/mockData';
 
@@ -41,7 +42,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'audio', label: 'Audio', icon: 'audiotrack' },
     { id: 'albums', label: 'Albums', icon: 'album' },
     { id: 'scriptures', label: 'Scriptures', icon: 'menu_book' },
+    { id: 'pravachanalu', label: 'Pravachanalu', icon: 'mic', section: 'Pravachanalu' },
     { id: 'festivals', label: 'Festivals', icon: 'temple_hindu' },
+    { id: 'sadhana-management-overview', label: 'Overview', icon: 'self_improvement', section: 'Sadhana Management' },
+    { id: 'sadhana-management-customers', label: 'Customer Progress', icon: 'group' },
+    { id: 'sadhana-management-analytics', label: 'Practice Analytics', icon: 'bar_chart' },
+    { id: 'sadhana-management-xp', label: 'Sadhana XP', icon: 'stars' },
+    { id: 'sadhana-management-streaks', label: 'Streak Management', icon: 'local_fire_department' },
+    { id: 'sadhana-management-levels', label: 'XP & Levels', icon: 'stairs' },
+    { id: 'sadhana-management-achievements', label: 'Achievements', icon: 'military_tech' },
+    { id: 'sadhana-management-configuration', label: 'Configuration', icon: 'tune' },
     { id: 'analytics', label: 'Analytics', icon: 'analytics', section: 'Insights' },
     { id: 'reports', label: 'Reports', icon: 'description' },
     { id: 'support', label: 'Support', icon: 'support_agent' },
@@ -107,7 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {showSection && (
                   <button type="button" aria-expanded={!hidden} onClick={() => setCollapsed(value => ({ ...value, [section]: !value[section] }))} className="w-full text-left pt-5 pb-2 px-4">
                     <span className="text-[11px] font-semibold text-[#d0c5af]/40 uppercase tracking-[0.2em]">
-                      {item.section} {hidden ? '+' : '?'}
+                      {item.section} {hidden ? '▸' : '▾'}
                     </span>
                   </button>
                 )}
@@ -125,12 +135,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       : 'text-[#d0c5af] font-medium hover:bg-white/5 hover:text-[#f2ca50]'
                   }`}
                 >
-                  <span
+                  {item.id === 'pravachanalu' ? <AudioWaveform size={22} aria-hidden="true" className="shrink-0" /> : <span
                     className="material-symbols-outlined text-[22px]"
                     style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
                   >
                     {item.icon}
-                  </span>
+                  </span>}
                   <span className="text-[15px]">{item.label}</span>
                 </button>
               </React.Fragment>

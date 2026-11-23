@@ -97,6 +97,8 @@ export interface QuoteSchedule {
 }
 
 export type NavigationTab =
+  | 'pravachanalu'
+  | `sadhana-management-${import('./services/sadhanaManagementModel').SadhanaSection}`
   | 'dashboard'
   | 'library'
   | 'users'

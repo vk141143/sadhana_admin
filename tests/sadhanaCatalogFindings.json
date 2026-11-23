@@ -1,0 +1,111 @@
+{
+  "project": "yzsfbxvygvxcbyipjzjo",
+  "inspectedAt": "2026-11-14T17:02:26.317613+00:00",
+  "version": "PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+  "xpSchemaExists": false,
+  "migrationHistory": [
+    {
+      "name": "festival_persistence_completion",
+      "version": "023"
+    }
+  ],
+  "functions": [
+    {
+      "name": "chant_session_action",
+      "owner": "postgres",
+      "securityDefiner": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ]
+    },
+    {
+      "name": "set_sadhana_practice_updated_at",
+      "owner": "postgres",
+      "securityDefiner": false,
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "acl": [
+        "=X/postgres",
+        "postgres=X/postgres",
+        "anon=X/postgres",
+        "authenticated=X/postgres",
+        "service_role=X/postgres"
+      ]
+    }
+  ],
+  "sourceColumnChecks": {
+    "users": {
+      "missing": []
+    },
+    "admin_users": {
+      "missing": []
+    },
+    "sadhana_practices": {
+      "missing": []
+    },
+    "user_meditation_sessions": {
+      "missing": []
+    },
+    "chant_sessions": {
+      "missing": []
+    },
+    "chant_identities": {
+      "missing": []
+    }
+  },
+  "missingGeneralSessions": true,
+  "identityPolicies": [
+    {
+      "cmd": "INSERT",
+      "permissive": "PERMISSIVE",
+      "policyname": "Anon can insert users",
+      "qual": null,
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "schemaname": "public",
+      "tablename": "users",
+      "with_check": "true"
+    },
+    {
+      "cmd": "SELECT",
+      "permissive": "PERMISSIVE",
+      "policyname": "Anon can read users",
+      "qual": "true",
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "schemaname": "public",
+      "tablename": "users",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "permissive": "PERMISSIVE",
+      "policyname": "Anon can update users",
+      "qual": "true",
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "schemaname": "public",
+      "tablename": "users",
+      "with_check": "true"
+    }
+  ],
+  "blockingFindings": [
+    "users permits anonymous/authenticated INSERT, SELECT and UPDATE with unconditional true policies; identity binding cannot be trusted for activation",
+    "legacy tables grant TRUNCATE to browser roles; RLS does not protect TRUNCATE",
+    "meditation_session_action is absent",
+    "general practice session table is absent",
+    "chant counter exists but review of catalogue mapping and historical exclusions remains required",
+    "migration ledger lists only 023; local filenames are not applied history"
+  ]
+}

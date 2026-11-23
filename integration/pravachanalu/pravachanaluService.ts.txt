@@ -1,0 +1,20 @@
+import { supabase } from '../lib/supabase';
+export interface PravachanaCategory {id:string;name:string;description:string;thumbnail_url:string|null;}
+export interface PravachanaSpeaker {id:string;name:string;profile_image_url:string|null;biography:string;}
+export interface Discourse {id:string;title:string;description:string;short_description:string;audio_url:string;thumbnail_url:string|null;duration_seconds:number;language:string;category_id:string;speaker_id:string;}
+export async function getPravachanaOptions(){
+ const [categories,speakers]=await Promise.all([
+  supabase.from('pravachana_categories').select('id,name,description,thumbnail_url').eq('is_active',true).order('display_order').order('name'),
+  supabase.from('pravachana_speakers').select('id,name,profile_image_url,biography').eq('is_active',true).order('name')]);
+ if(categories.error)throw categories.error;if(speakers.error)throw speakers.error;
+ return {categories:categories.data as PravachanaCategory[],speakers:speakers.data as PravachanaSpeaker[]};
+}
+export async function getPravachanalu(filters:{category:string;speaker:string;search:string;page:number}){
+ let query=supabase.from('pravachanas').select('id,title,description,short_description,audio_url,thumbnail_url,duration_seconds,language,category_id,speaker_id,category:pravachana_categories!inner(is_active),speaker:pravachana_speakers!inner(is_active)',{count:'exact'})
+ .eq('status','published').is('deleted_at',null).lte('published_at',new Date().toISOString()).eq('category.is_active',true).eq('speaker.is_active',true);
+ if(filters.category)query=query.eq('category_id',filters.category);
+ if(filters.speaker)query=query.eq('speaker_id',filters.speaker);
+ if(filters.search)query=query.ilike('title',`%${filters.search.replace(/[%_\\]/g,'\\$&')}%`);
+ const result=await query.order('display_order').order('created_at',{ascending:false}).order('id').range(filters.page*12,filters.page*12+11);
+ if(result.error)throw result.error;return {items:result.data as Discourse[],count:result.count||0};
+}

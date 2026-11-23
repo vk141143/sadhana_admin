@@ -1,0 +1,52 @@
+{
+  "firstInstallOnly": true,
+  "excludedProposal": "030",
+  "sha256": "ffce20c3094e0d7cdb6ec0da739dd109e492f7c3ab80443187f3f3f30a5e9974",
+  "sources": [
+    {
+      "path": "supabase/migrations/025_sadhana_xp_storage.sql",
+      "sha256": "fc7e3db22772559428513119080c362e69cde3cd4b445573ee87b5ea1f5759f8",
+      "version": "025"
+    },
+    {
+      "path": "supabase/migrations/026_sadhana_xp_operations.sql",
+      "sha256": "d224c47f9059a9a1e41392c1e2cef5f672259193102ed02b2df418f0731a1804",
+      "version": "026"
+    },
+    {
+      "path": "supabase/migrations/027_sadhana_xp_reads.sql",
+      "sha256": "6df94fde70aa587f3026acce4630f4e428ebe8d47a637b43d5abbbabcd384290",
+      "version": "027"
+    },
+    {
+      "path": "supabase/migrations/028_users_identity_security.sql",
+      "sha256": "bcd0943eb98f97eabcac488bad158c2ac72672385598e18c6c4f45ebf8b22eb0",
+      "version": "028"
+    },
+    {
+      "path": "supabase/migrations/029_sadhana_xp_admin.sql",
+      "sha256": "835ed3a56605a328c6e7a5068930b31cddd2700e131ceec4a2ad10913d63dd74",
+      "version": "029"
+    },
+    {
+      "path": "supabase/migrations/031_sadhana_xp_acceptance.sql",
+      "sha256": "d34330d648622e2b64131e15c6c48ebba91ad5e4d92d107b25601423e9f4aa4e",
+      "version": "031"
+    },
+    {
+      "path": "supabase/migrations/032_sadhana_xp_reconciliation_privacy.sql",
+      "sha256": "e489c9a803bb047a242f2475a36ea54c1e9a894dac71a18db6f1af28b26c3435",
+      "version": "032"
+    },
+    {
+      "path": "supabase/migrations/033_sadhana_xp_admin_workflows.sql",
+      "sha256": "b813705da6a39843797d8735b4f0bb06f98389561dbd5e88e536192692bd9bf7",
+      "version": "033"
+    },
+    {
+      "path": "supabase/migrations/034_sadhana_xp_audit_summary.sql",
+      "sha256": "2b334dc31eeb93bf65c1263804cc15f7d49ac3d83924dd893019b98bf7878ffa",
+      "version": "034"
+    }
+  ]
+}

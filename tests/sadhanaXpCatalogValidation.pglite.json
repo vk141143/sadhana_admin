@@ -1,0 +1,5652 @@
+{
+  "sourceInspectedAt": "2026-11-14T17:02:26.317613+00:00",
+  "completeProductionClone": false,
+  "engine": "pglite",
+  "passed": [
+    {
+      "kind": "fixture",
+      "name": "Supabase auth dependencies"
+    },
+    {
+      "kind": "table",
+      "name": "banner_images"
+    },
+    {
+      "kind": "table",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "table",
+      "name": "users"
+    },
+    {
+      "kind": "table",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "table",
+      "name": "emotions"
+    },
+    {
+      "kind": "table",
+      "name": "content_categories"
+    },
+    {
+      "kind": "table",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "table",
+      "name": "festival_content"
+    },
+    {
+      "kind": "table",
+      "name": "notifications"
+    },
+    {
+      "kind": "table",
+      "name": "content_verses"
+    },
+    {
+      "kind": "table",
+      "name": "festival_media"
+    },
+    {
+      "kind": "table",
+      "name": "festivals"
+    },
+    {
+      "kind": "table",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "table",
+      "name": "scriptures"
+    },
+    {
+      "kind": "table",
+      "name": "chapters"
+    },
+    {
+      "kind": "table",
+      "name": "slokas"
+    },
+    {
+      "kind": "table",
+      "name": "albums"
+    },
+    {
+      "kind": "table",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "table",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "table",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "table",
+      "name": "admin_users"
+    },
+    {
+      "kind": "table",
+      "name": "chant_identities"
+    },
+    {
+      "kind": "table",
+      "name": "chant_admin_bindings"
+    },
+    {
+      "kind": "table",
+      "name": "user_chant_favourites"
+    },
+    {
+      "kind": "table",
+      "name": "chant_sessions"
+    },
+    {
+      "kind": "table",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "table",
+      "name": "chants"
+    },
+    {
+      "kind": "table",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "table",
+      "name": "chant_media"
+    },
+    {
+      "kind": "table",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "table",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "table",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "table",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "table",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "table",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "table",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "table",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "table",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "table",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "table",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "table",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "constraint",
+      "name": "users_email_key"
+    },
+    {
+      "kind": "constraint",
+      "name": "users_firebase_uid_key"
+    },
+    {
+      "kind": "constraint",
+      "name": "users_pkey"
+    },
+    {
+      "kind": "constraint",
+      "name": "admin_users_email_key"
+    },
+    {
+      "kind": "constraint",
+      "name": "admin_users_pkey"
+    },
+    {
+      "kind": "constraint",
+      "name": "admin_users_role_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_identities_firebase_uid_key"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_identities_pkey"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_active_milliseconds_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_counting_mode_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_current_count_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_duration_seconds_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_language_code_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_pkey"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_reflection_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_status_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_target_count_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_user_id_client_session_key_key"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_user_id_fkey"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practices_default_duration_seconds_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practices_difficulty_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practices_meditation_type_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practices_pkey"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practices_slug_key"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_ambient_audio_url_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_benefits_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_category_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_completion_rule_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_cover_image_url_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_description_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_difficulty_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_display_order_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_duration_minutes_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_guided_audio_url_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_instructions_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_media_type_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_media_url_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_name_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_pkey"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_practice_mode_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_slug_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_slug_key"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_subtitle_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_tags_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_target_count_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_target_type_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_target_unit_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practices_time_of_day_check"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_sessions_firebase_uid_client_session_key_key"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_sessions_firebase_uid_fkey"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_sessions_pkey"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_sessions_practice_id_fkey"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_sessions_status_check"
+    },
+    {
+      "kind": "index",
+      "name": "idx_users_created_at"
+    },
+    {
+      "kind": "index",
+      "name": "admin_users_email_unique_idx"
+    },
+    {
+      "kind": "index",
+      "name": "idx_chant_sessions_user_status"
+    },
+    {
+      "kind": "index",
+      "name": "idx_chant_sessions_chant"
+    },
+    {
+      "kind": "index",
+      "name": "chant_session_history"
+    },
+    {
+      "kind": "index",
+      "name": "chant_session_completed"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_practices_category_active"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_practices_stage_active"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_practices_category"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_practices_stage"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_practices_active_order"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_practices_category"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_practices_featured"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_practices_difficulty"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_sessions_user_status"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_sessions_practice"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_sessions_user_date"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_sessions_status"
+    },
+    {
+      "kind": "function",
+      "name": "chant_session_action"
+    },
+    {
+      "kind": "function",
+      "name": "set_sadhana_practice_updated_at"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_sadhana_practices_updated_at"
+    },
+    {
+      "kind": "rls",
+      "name": "banner_images"
+    },
+    {
+      "kind": "rls",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "rls",
+      "name": "users"
+    },
+    {
+      "kind": "rls",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "rls",
+      "name": "emotions"
+    },
+    {
+      "kind": "rls",
+      "name": "festival_content"
+    },
+    {
+      "kind": "rls",
+      "name": "notifications"
+    },
+    {
+      "kind": "rls",
+      "name": "festival_media"
+    },
+    {
+      "kind": "rls",
+      "name": "festivals"
+    },
+    {
+      "kind": "rls",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "rls",
+      "name": "scriptures"
+    },
+    {
+      "kind": "rls",
+      "name": "slokas"
+    },
+    {
+      "kind": "rls",
+      "name": "albums"
+    },
+    {
+      "kind": "rls",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "rls",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "rls",
+      "name": "admin_users"
+    },
+    {
+      "kind": "rls",
+      "name": "chant_identities"
+    },
+    {
+      "kind": "rls",
+      "name": "chant_admin_bindings"
+    },
+    {
+      "kind": "rls",
+      "name": "user_chant_favourites"
+    },
+    {
+      "kind": "rls",
+      "name": "chant_sessions"
+    },
+    {
+      "kind": "rls",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "rls",
+      "name": "chants"
+    },
+    {
+      "kind": "rls",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "rls",
+      "name": "chant_media"
+    },
+    {
+      "kind": "rls",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "rls",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "rls",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "rls",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "rls",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "rls",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "rls",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "rls",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "rls",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "rls",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "rls",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "rls",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "policy",
+      "name": "Admin insert"
+    },
+    {
+      "kind": "policy",
+      "name": "Admin update"
+    },
+    {
+      "kind": "policy",
+      "name": "Admin delete"
+    },
+    {
+      "kind": "policy",
+      "name": "Public read all banners"
+    },
+    {
+      "kind": "policy",
+      "name": "Admin insert banners"
+    },
+    {
+      "kind": "policy",
+      "name": "Admin update banners"
+    },
+    {
+      "kind": "policy",
+      "name": "Admin delete banners"
+    },
+    {
+      "kind": "policy",
+      "name": "Public read all quotes"
+    },
+    {
+      "kind": "policy",
+      "name": "Admin insert quotes"
+    },
+    {
+      "kind": "policy",
+      "name": "Admin update quotes"
+    },
+    {
+      "kind": "policy",
+      "name": "Admin delete quotes"
+    },
+    {
+      "kind": "policy",
+      "name": "Anon can insert users"
+    },
+    {
+      "kind": "policy",
+      "name": "Anon can read users"
+    },
+    {
+      "kind": "policy",
+      "name": "Anon can update users"
+    },
+    {
+      "kind": "policy",
+      "name": "anon full access"
+    },
+    {
+      "kind": "policy",
+      "name": "anon full access daily_quotes"
+    },
+    {
+      "kind": "policy",
+      "name": "anon full access banner_images"
+    },
+    {
+      "kind": "policy",
+      "name": "anon full access notifications"
+    },
+    {
+      "kind": "policy",
+      "name": "Full access albums"
+    },
+    {
+      "kind": "policy",
+      "name": "Full access audio_tracks"
+    },
+    {
+      "kind": "policy",
+      "name": "anon full access support_tickets"
+    },
+    {
+      "kind": "policy",
+      "name": "public read settings"
+    },
+    {
+      "kind": "policy",
+      "name": "Active sadhana practices are readable"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_practices_public_read"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_preferences_no_client_access"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_sessions_no_client_access"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_reflections_no_client_access"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "banner_images"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "daily_quotes"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "users"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_occurrences"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "emotions"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "content_chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_content"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "notifications"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "content_verses"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_media"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festivals"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "festival_settings"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "scriptures"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "chapters"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "slokas"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "albums"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "audio_tracks"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "quote_schedules"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "support_tickets"
+    },
+    {
+      "kind": "grant",
+      "name": "admin_users"
+    },
+    {
+      "kind": "grant",
+      "name": "admin_users"
+    },
+    {
+      "kind": "grant",
+      "name": "admin_users"
+    },
+    {
+      "kind": "grant",
+      "name": "admin_users"
+    },
+    {
+      "kind": "grant",
+      "name": "admin_users"
+    },
+    {
+      "kind": "grant",
+      "name": "admin_users"
+    },
+    {
+      "kind": "grant",
+      "name": "admin_users"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_identities"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_identities"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_identities"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_identities"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_identities"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_identities"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_identities"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_admin_bindings"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_admin_bindings"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_admin_bindings"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_admin_bindings"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_admin_bindings"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_admin_bindings"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_admin_bindings"
+    },
+    {
+      "kind": "grant",
+      "name": "user_chant_favourites"
+    },
+    {
+      "kind": "grant",
+      "name": "user_chant_favourites"
+    },
+    {
+      "kind": "grant",
+      "name": "user_chant_favourites"
+    },
+    {
+      "kind": "grant",
+      "name": "user_chant_favourites"
+    },
+    {
+      "kind": "grant",
+      "name": "user_chant_favourites"
+    },
+    {
+      "kind": "grant",
+      "name": "user_chant_favourites"
+    },
+    {
+      "kind": "grant",
+      "name": "user_chant_favourites"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "chants"
+    },
+    {
+      "kind": "grant",
+      "name": "chants"
+    },
+    {
+      "kind": "grant",
+      "name": "chants"
+    },
+    {
+      "kind": "grant",
+      "name": "chants"
+    },
+    {
+      "kind": "grant",
+      "name": "chants"
+    },
+    {
+      "kind": "grant",
+      "name": "chants"
+    },
+    {
+      "kind": "grant",
+      "name": "chants"
+    },
+    {
+      "kind": "grant",
+      "name": "chants"
+    },
+    {
+      "kind": "grant",
+      "name": "chants"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_media"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_media"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_media"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_media"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_media"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_media"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_media"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_media"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_media"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_categories"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stages"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_practice_translations"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_audio_assets"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_session_phases"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_stage_practices"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "meditation_daily_recommendations"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_preferences"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_sessions"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    },
+    {
+      "kind": "grant",
+      "name": "user_meditation_reflections"
+    }
+  ],
+  "failed": [
+    {
+      "kind": "table",
+      "name": "sadhana_practice_log",
+      "message": "function uuid_generate_v4() does not exist"
+    },
+    {
+      "kind": "table",
+      "name": "sadhana_milestones",
+      "message": "function uuid_generate_v4() does not exist"
+    },
+    {
+      "kind": "table",
+      "name": "sadhana_progress",
+      "message": "function uuid_generate_v4() does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "banner_images_pkey",
+      "message": "column \"id\" of relation \"banner_images\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "daily_quotes_pkey",
+      "message": "column \"id\" of relation \"daily_quotes\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_occurrences_festival_id_fkey",
+      "message": "column \"festival_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_occurrences_festival_year_key",
+      "message": "column \"festival_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_occurrences_paksha_check",
+      "message": "column \"paksha\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_occurrences_pkey",
+      "message": "column \"id\" of relation \"festival_occurrences\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_occurrences_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "emotions_pkey",
+      "message": "column \"id\" of relation \"emotions\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_categories_pkey",
+      "message": "column \"id\" of relation \"content_categories\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_categories_slug_key",
+      "message": "column \"slug\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_categories_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_chapters_category_id_chapter_number_key",
+      "message": "column \"category_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_chapters_category_id_fkey",
+      "message": "column \"category_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_chapters_chapter_number_check",
+      "message": "column \"chapter_number\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_chapters_pkey",
+      "message": "column \"id\" of relation \"content_chapters\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_chapters_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_content_festival_id_fkey",
+      "message": "column \"festival_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_content_occurrence_id_fkey",
+      "message": "column \"occurrence_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_content_pkey",
+      "message": "column \"id\" of relation \"festival_content\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "notifications_pkey",
+      "message": "column \"id\" of relation \"notifications\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "notifications_target_type_check",
+      "message": "column \"target_type\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_verses_audio_status_check",
+      "message": "column \"audio_status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_verses_chapter_id_fkey",
+      "message": "column \"chapter_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_verses_chapter_id_verse_number_key",
+      "message": "column \"chapter_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_verses_content_id_key",
+      "message": "column \"content_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_verses_pkey",
+      "message": "column \"id\" of relation \"content_verses\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_verses_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "content_verses_verse_number_check",
+      "message": "column \"verse_number\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_media_festival_id_fkey",
+      "message": "column \"festival_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_media_media_type_check",
+      "message": "column \"media_type\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_media_occurrence_id_fkey",
+      "message": "column \"occurrence_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_media_pkey",
+      "message": "column \"id\" of relation \"festival_media\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festivals_cover_media_id_fkey",
+      "message": "column \"cover_media_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festivals_festival_type_check",
+      "message": "column \"festival_type\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festivals_paksha_check",
+      "message": "column \"paksha\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festivals_pkey",
+      "message": "column \"id\" of relation \"festivals\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festivals_slug_key",
+      "message": "column \"slug\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festivals_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festivals_tradition_check",
+      "message": "column \"tradition\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_settings_festival_id_fkey",
+      "message": "column \"festival_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_settings_festival_id_key",
+      "message": "column \"festival_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "festival_settings_pkey",
+      "message": "column \"id\" of relation \"festival_settings\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practice_log_firebase_uid_fkey",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practice_log_meditation_session_fkey",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practice_log_pkey",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practice_log_practice_type_check",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_practice_log_user_id_fkey",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_milestones_pkey",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_milestones_user_id_fkey",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_milestones_user_id_streak_days_key",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "scriptures_pkey",
+      "message": "column \"id\" of relation \"scriptures\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "scriptures_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chapters_chapter_number_check",
+      "message": "column \"chapter_number\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chapters_pkey",
+      "message": "column \"id\" of relation \"chapters\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chapters_scripture_id_chapter_number_key",
+      "message": "column \"scripture_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chapters_scripture_id_fkey",
+      "message": "column \"scripture_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chapters_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "slokas_audio_r2_key_check",
+      "message": "column \"audio_r2_key\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "slokas_audio_url_check",
+      "message": "column \"audio_url\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "slokas_chapter_id_fkey",
+      "message": "column \"chapter_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "slokas_chapter_id_verse_id_key",
+      "message": "column \"chapter_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "slokas_chapter_id_verse_number_key",
+      "message": "column \"chapter_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "slokas_pkey",
+      "message": "column \"id\" of relation \"slokas\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "slokas_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "slokas_verse_number_check",
+      "message": "column \"verse_number\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "albums_pkey",
+      "message": "column \"id\" of relation \"albums\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "albums_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "audio_tracks_album_id_fkey",
+      "message": "column \"album_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "audio_tracks_pkey",
+      "message": "column \"id\" of relation \"audio_tracks\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "audio_tracks_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "quote_schedules_pkey",
+      "message": "column \"id\" of relation \"quote_schedules\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "quote_schedules_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "quote_schedules_unique_datetime",
+      "message": "column \"scheduled_datetime\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "support_tickets_pkey",
+      "message": "column \"id\" of relation \"support_tickets\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "support_tickets_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_admin_bindings_admin_id_fkey",
+      "message": "column \"admin_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_admin_bindings_pkey",
+      "message": "column \"firebase_uid\" of relation \"chant_admin_bindings\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_chant_favourites_chant_id_fkey",
+      "message": "column \"chant_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_chant_favourites_pkey",
+      "message": "column \"id\" of relation \"user_chant_favourites\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_chant_favourites_user_id_chant_id_key",
+      "message": "column \"user_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_chant_favourites_user_id_fkey",
+      "message": "column \"user_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_sessions_chant_id_fkey",
+      "message": "column \"id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_categories_created_by_fkey",
+      "message": "column \"created_by\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_categories_name_check",
+      "message": "column \"name\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_categories_pkey",
+      "message": "column \"id\" of relation \"chant_categories\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_categories_slug_key",
+      "message": "column \"slug\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_categories_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_available_targets_check",
+      "message": "column \"available_targets\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_category_id_fkey",
+      "message": "column \"category_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_created_by_fkey",
+      "message": "column \"created_by\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_default_repetition_target_check",
+      "message": "column \"default_repetition_target\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_mantra_type_check",
+      "message": "column \"mantra_type\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_pkey",
+      "message": "column \"id\" of relation \"chants\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_slug_key",
+      "message": "column \"slug\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_title_check",
+      "message": "column \"title\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chants_updated_by_fkey",
+      "message": "column \"updated_by\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_translations_chant_id_fkey",
+      "message": "column \"chant_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_translations_chant_id_language_code_key",
+      "message": "column \"chant_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_translations_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_translations_created_by_fkey",
+      "message": "column \"created_by\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_translations_language_code_check",
+      "message": "column \"language_code\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_translations_pkey",
+      "message": "column \"id\" of relation \"chant_translations\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_translations_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_translations_updated_by_fkey",
+      "message": "column \"updated_by\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_media_chant_id_fkey",
+      "message": "column \"chant_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_media_created_by_fkey",
+      "message": "column \"created_by\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_media_duration_seconds_check",
+      "message": "column \"duration_seconds\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_media_file_size_bytes_check",
+      "message": "column \"file_size_bytes\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_media_language_code_check",
+      "message": "column \"language_code\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_media_media_type_check",
+      "message": "column \"media_type\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_media_pkey",
+      "message": "column \"id\" of relation \"chant_media\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "chant_media_status_check",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_progress_firebase_uid_fkey",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_progress_pkey",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_progress_user_id_fkey",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "sadhana_progress_user_id_key",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_categories_pkey",
+      "message": "column \"id\" of relation \"meditation_categories\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_categories_slug_key",
+      "message": "column \"slug\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_stages_category_id_fkey",
+      "message": "column \"category_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_stages_category_id_slug_key",
+      "message": "column \"category_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_stages_category_id_stage_number_key",
+      "message": "column \"category_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_stages_difficulty_check",
+      "message": "column \"difficulty\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_stages_pkey",
+      "message": "column \"id\" of relation \"meditation_stages\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practices_category_id_fkey",
+      "message": "column \"id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practices_stage_id_fkey",
+      "message": "column \"id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practice_translations_language_code_check",
+      "message": "column \"language_code\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practice_translations_pkey",
+      "message": "column \"id\" of relation \"meditation_practice_translations\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practice_translations_practice_id_fkey",
+      "message": "column \"practice_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_practice_translations_practice_id_language_code_key",
+      "message": "column \"practice_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_audio_assets_audio_type_check",
+      "message": "column \"audio_type\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_audio_assets_language_code_check",
+      "message": "column \"language_code\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_audio_assets_pkey",
+      "message": "column \"id\" of relation \"meditation_audio_assets\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_audio_assets_practice_id_fkey",
+      "message": "column \"practice_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_session_phases_audio_asset_id_fkey",
+      "message": "column \"audio_asset_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_session_phases_phase_type_check",
+      "message": "column \"phase_type\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_session_phases_pkey",
+      "message": "column \"id\" of relation \"meditation_session_phases\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_session_phases_practice_id_fkey",
+      "message": "column \"practice_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_stage_practices_pkey",
+      "message": "column \"id\" of relation \"meditation_stage_practices\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_stage_practices_practice_id_fkey",
+      "message": "column \"practice_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_stage_practices_stage_id_fkey",
+      "message": "column \"stage_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_stage_practices_stage_id_practice_id_key",
+      "message": "column \"stage_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_stage_practices_stage_id_sequence_number_key",
+      "message": "column \"stage_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_daily_recommendati_practice_id_recommendation_da_key",
+      "message": "column \"practice_id\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_daily_recommendations_pkey",
+      "message": "column \"id\" of relation \"meditation_daily_recommendations\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "meditation_daily_recommendations_practice_id_fkey",
+      "message": "column \"practice_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_preferences_firebase_uid_fkey",
+      "message": "column \"firebase_uid\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_preferences_firebase_uid_key",
+      "message": "column \"firebase_uid\" named in key does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_preferences_pkey",
+      "message": "column \"id\" of relation \"user_meditation_preferences\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_preferences_preferred_language_check",
+      "message": "column \"preferred_language\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_sessions_stage_id_fkey",
+      "message": "column \"id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_reflections_firebase_uid_fkey",
+      "message": "column \"firebase_uid\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_reflections_gratitude_text_check",
+      "message": "column \"gratitude_text\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_reflections_pkey",
+      "message": "column \"id\" of relation \"user_meditation_reflections\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_reflections_reflection_text_check",
+      "message": "column \"reflection_text\" does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_reflections_session_id_fkey",
+      "message": "column \"session_id\" referenced in foreign key constraint does not exist"
+    },
+    {
+      "kind": "constraint",
+      "name": "user_meditation_reflections_session_id_key",
+      "message": "column \"session_id\" named in key does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_occurrences_festival_id",
+      "message": "column \"festival_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_occurrences_year",
+      "message": "column \"year\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_occurrences_festival_date",
+      "message": "column \"festival_date\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_occurrences_status",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festival_occurrences_date_status",
+      "message": "column \"festival_date\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_emotions_active_order",
+      "message": "column \"is_active\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_content_categories_status",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_content_categories_type_status",
+      "message": "column \"type\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_content_chapters_category",
+      "message": "column \"category_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_content_chapters_category_status",
+      "message": "column \"category_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festival_content_festival",
+      "message": "column \"festival_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festival_content_occurrence",
+      "message": "column \"occurrence_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_notifications_sent_at",
+      "message": "column \"sent_at\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_content_verses_chapter",
+      "message": "column \"is_deleted\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_content_verses_chapter_status",
+      "message": "column \"chapter_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festival_media_festival",
+      "message": "column \"festival_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festival_media_type",
+      "message": "column \"festival_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festival_media_festival_order",
+      "message": "column \"festival_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festivals_status",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festivals_festival_date",
+      "message": "column \"festival_date\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festivals_festival_type",
+      "message": "column \"festival_type\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festivals_created_at",
+      "message": "column \"created_at\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festivals_slug",
+      "message": "column \"slug\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festivals_primary_deity",
+      "message": "column \"primary_deity\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festivals_is_active",
+      "message": "column \"is_active\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festival_settings_home",
+      "message": "column \"show_on_home\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_festival_settings_featured",
+      "message": "column \"is_featured\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_practice_log_user_id",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_practice_log_logged_at",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_practice_log_type",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_practice_log_logged_at",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "uq_sadhana_log_meditation_session",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_log_firebase_logged",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_log_user_logged",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_log_meditation_session",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_milestones_user_id",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_milestones_user_date",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_chapters_scripture_id",
+      "message": "column \"scripture_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_chapters_scripture_status",
+      "message": "column \"scripture_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_slokas_audio_status",
+      "message": "column \"audio_status\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_slokas_chapter_id",
+      "message": "column \"chapter_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_slokas_verse_id",
+      "message": "column \"verse_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_slokas_chapter_status_verse",
+      "message": "column \"chapter_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_albums_status_created",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_audio_tracks_album_status",
+      "message": "column \"album_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_support_tickets_status_created",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_chant_favourites_user",
+      "message": "column \"user_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "chant_category_order",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "chant_discovery",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_chants_category_status",
+      "message": "column \"category_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_chant_translations_chant_language",
+      "message": "column \"chant_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "chant_media_default",
+      "message": "column \"is_default\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "chant_media_parent",
+      "message": "column \"chant_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_chant_media_chant_status",
+      "message": "column \"chant_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_progress_user_id",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_sadhana_progress_today_date",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "uq_sadhana_progress_firebase_uid",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_stages_category",
+      "message": "column \"category_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_translations_practice",
+      "message": "column \"practice_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_audio_practice_active",
+      "message": "column \"practice_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_audio_practice",
+      "message": "column \"practice_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_phases_practice_order",
+      "message": "column \"practice_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_stage_practices_stage_order",
+      "message": "column \"stage_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_stage_mapping",
+      "message": "column \"stage_id\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_recommendations_date",
+      "message": "column \"recommendation_date\" does not exist"
+    },
+    {
+      "kind": "index",
+      "name": "idx_meditation_reflections_user_created",
+      "message": "column \"firebase_uid\" does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "set_updated_at",
+      "message": "function update_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "only_one_active_banner",
+      "message": "function deactivate_other_banners() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "set_updated_at_banners",
+      "message": "function update_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "only_one_active_quote",
+      "message": "function deactivate_other_quotes() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "set_updated_at_quotes",
+      "message": "function update_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "set_users_updated_at",
+      "message": "function update_users_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_sadhana_progress_updated_at",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_album_track_count",
+      "message": "function update_album_track_count() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_tickets_updated_at",
+      "message": "function update_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_content_categories_updated_at",
+      "message": "function set_content_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_content_chapters_updated_at",
+      "message": "function set_content_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_content_verses_updated_at",
+      "message": "function set_content_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_scriptures_updated_at",
+      "message": "function set_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_chapters_updated_at",
+      "message": "function set_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_slokas_updated_at",
+      "message": "function set_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_festivals_updated_at",
+      "message": "function set_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_festival_occurrences_updated_at",
+      "message": "function set_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_festival_content_updated_at",
+      "message": "function set_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_festival_media_updated_at",
+      "message": "function set_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_fest_settings_updated_at",
+      "message": "function set_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "chant_updated",
+      "message": "function chant_touch() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "chant_updated",
+      "message": "function chant_touch() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "chant_updated",
+      "message": "function chant_touch() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "chant_updated",
+      "message": "function chant_touch() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "chant_updated",
+      "message": "function chant_touch() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_meditation_categories_updated_at",
+      "message": "function set_meditation_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_meditation_stages_updated_at",
+      "message": "function set_meditation_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_meditation_practices_updated_at",
+      "message": "function set_meditation_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_meditation_practice_translations_updated_at",
+      "message": "function set_meditation_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_meditation_audio_assets_updated_at",
+      "message": "function set_meditation_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_user_meditation_preferences_updated_at",
+      "message": "function set_meditation_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_user_meditation_sessions_updated_at",
+      "message": "function set_meditation_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "trg_user_meditation_reflections_updated_at",
+      "message": "function set_meditation_updated_at() does not exist"
+    },
+    {
+      "kind": "trigger",
+      "name": "festival_publication_validation",
+      "message": "function validate_festival_publication() does not exist"
+    },
+    {
+      "kind": "rls",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "rls",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "rls",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "Users can view own progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "Users can insert own progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "Users can update own progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "Users can view own practice log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "Users can insert own practice log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "Users can view own milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "Users can insert own milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "content admin select categories",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "content admin modify categories",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "content admin select chapters",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "content admin modify chapters",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "content admin select verses",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "content admin modify verses",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "published scriptures are readable",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "scripture content admins",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "published chapters are readable",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "chapter content admins",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "published slokas are readable",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "sloka content admins",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "published festivals readable",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "festival content admins full",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "occurrence content admins",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "festival content readable",
+      "message": "column festivals.id does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "festival content admins",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "published festival media readable",
+      "message": "column f.id does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "festival media admins",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "admin settings",
+      "message": "function is_content_admin() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "published_categories",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "published_chants",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "published_translations",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "published_media",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "Admins can read their own profile",
+      "message": "function auth.jwt() does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_categories_public_read",
+      "message": "column \"is_active\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_stages_public_read",
+      "message": "column \"is_active\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_translations_public_read",
+      "message": "column meditation_practice_translations.practice_id does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_audio_public_read",
+      "message": "column \"is_active\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_phases_public_read",
+      "message": "column meditation_session_phases.practice_id does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_stage_practices_public_read",
+      "message": "column s.id does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "meditation_recommendations_public_read",
+      "message": "column \"is_active\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "public read occurrences",
+      "message": "column \"status\" does not exist"
+    },
+    {
+      "kind": "policy",
+      "name": "emotions_active_read",
+      "message": "column \"is_active\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_practice_log",
+      "message": "relation \"public.sadhana_practice_log\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_milestones",
+      "message": "relation \"public.sadhana_milestones\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "today_sadhana_summary",
+      "message": "relation \"public.today_sadhana_summary\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_daily_stats",
+      "message": "relation \"public.chant_daily_stats\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_daily_stats",
+      "message": "relation \"public.chant_daily_stats\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_daily_stats",
+      "message": "relation \"public.chant_daily_stats\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_daily_stats",
+      "message": "relation \"public.chant_daily_stats\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_daily_stats",
+      "message": "relation \"public.chant_daily_stats\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_daily_stats",
+      "message": "relation \"public.chant_daily_stats\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "chant_daily_stats",
+      "message": "relation \"public.chant_daily_stats\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "grant",
+      "name": "sadhana_progress",
+      "message": "relation \"public.sadhana_progress\" does not exist"
+    },
+    {
+      "kind": "migration",
+      "name": "025_sadhana_xp_storage.sql",
+      "message": "column \"id\" referenced in foreign key constraint does not exist"
+    }
+  ],
+  "missing": [
+    "auth schema is a fixture, not a Supabase auth clone",
+    "default privileges not present in source snapshot",
+    "column ACLs not present in source snapshot",
+    "function EXECUTE ACLs and object ownership are inventoried but not reproduced",
+    "RLS FORCE flags not present in source snapshot",
+    "extensions, role memberships, sequence definitions/ownership not fully captured",
+    "catalog snapshot may be stale; no live schema was queried",
+    "duplicate legacy migration number 012; 001–024 not replayed as canonical history"
+  ]
+}
