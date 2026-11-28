@@ -66,3 +66,47 @@ This section records the separate read-only review of the Sadhana XP implementat
 - Admin typecheck/build and customer production build passed. Customer typecheck remains blocked by pre-existing worktree diagnostics, detailed in the full report.
 - Native multi-session PostgreSQL concurrency validation is blocked because the local fixture listener at `127.0.0.1:55439` refused the connection.
 - No production change is authorized by this review. A verified backend profile route, migration of email-based lookups, legacy progress/log write-path remediation, native concurrency results, full history reconciliation, and approved source evidence are prerequisites for any separate production change.
+
+## Harived mobile push notification backend security review
+
+**Review date:** 2026-11-28
+**Project:** `yzsfbxvygvxcbyipjzjo`
+**Firebase project:** `sanathana-bc31c`
+**Scope:** Read-only review of `register-device-token`, `admin-mobile-notifications`, their shared authorization/FCM helpers, Supabase function configuration, and the customer repository's mobile-push migration. No credentials were read or changed; no functions were deployed and no migrations were applied.
+
+### Findings
+
+| # | Severity | File | Lines | Finding | Confidence |
+|---|---|---|---|---|---|
+| 1 | 🟠 HIGH | [`supabase/migrations/002_notifications.sql`](supabase/migrations/002_notifications.sql) | 18-24 | This migration defines an `anon` policy granting all operations on `public.notifications`. If applied and still active, callers using the public key can read, alter, or delete notification content and history. The customer mobile-push migration does not remove this policy; live policy state was not checked. | 10/10 |
+| 2 | 🟡 MEDIUM | [`register-device-token/index.ts`](supabase/functions/register-device-token/index.ts) | 68-75 | Upserting on the unique FCM token updates `user_id`. A caller with a valid account and access to another user's token could reassign that token and redirect future push notifications. | 8/10 |
+
+### Controls and compatibility observed
+
+- [`_shared/fcm.ts`](supabase/functions/_shared/fcm.ts) uses FCM HTTP v1 and an RS256 OAuth assertion scoped to Firebase Messaging. It validates the configured project against `sanathana-bc31c`; service-account credentials remain server-side.
+- [`admin-mobile-notifications/index.ts`](supabase/functions/admin-mobile-notifications/index.ts) is configured with gateway JWT verification enabled and uses the existing admin authorization checks. Send/test require elevated admin authorization; history is read-authorized.
+- [`register-device-token/index.ts`](supabase/functions/register-device-token/index.ts) has gateway JWT verification disabled so it can accept Supabase Auth and Firebase ID tokens, but performs its own token verification. Legacy Firebase identity resolves through `users.firebase_uid` to canonical `users.id`; the IDs are not treated as interchangeable.
+- The customer repository migration [`202612140001_mobile_push_notifications.sql`](../sanatana/supabase/migrations/202612140001_mobile_push_notifications.sql) creates `user_device_tokens` with a unique token and a foreign key to `users(id)`, enables RLS, and revokes client-role access. It adds the notification fields and idempotency index expected by the functions.
+- The notification migration histories differ between the admin and customer repositories. The mobile-push migration does not drop the separate `anon` notification policy. Verify the live migration history and effective `public.notifications` policies before applying a migration.
+- CORS is origin-allowlist based and is not an authorization control. Confirm the production values for `ADMIN_MOBILE_NOTIFICATIONS_ALLOWED_ORIGINS` and `CUSTOMER_MOBILE_ALLOWED_ORIGINS`.
+- The prior session recorded that the Firebase secret names were configured. This review did not recheck their current presence and did not read or display any secret values.
+- The specified Android package is `com.Harved.com`, while the existing Capacitor configuration was found to use `com.harved.com`; reconcile before producing/releasing the Android app.
+
+### Deployment readiness
+
+Do not deploy until the live notification-table policy is checked and any broad `anon` access is removed or restricted, and the token-reassignment risk is addressed or explicitly accepted. Confirm the production CORS origins, live migration history, and server-side secret names without displaying secret values.
+
+After those checks, from the customer repository apply only its reviewed migration:
+
+```powershell
+npx supabase db push --project-ref yzsfbxvygvxcbyipjzjo
+```
+
+From the admin repository deploy the functions:
+
+```powershell
+npx supabase functions deploy admin-mobile-notifications --project-ref yzsfbxvygvxcbyipjzjo
+npx supabase functions deploy register-device-token --project-ref yzsfbxvygvxcbyipjzjo
+```
+
+Do not pass `--no-verify-jwt` for `admin-mobile-notifications`. `register-device-token` uses `verify_jwt = false` because it performs custom Supabase/Firebase token verification.
