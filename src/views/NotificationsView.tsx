@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../services/supabaseClient';
-import { SupabaseUser } from '../types';
+import { listAdminUserRecipients, type AdminUserRecipient } from '../services/adminUsers';
 
 interface Notification {
   id: string;
@@ -26,10 +26,10 @@ export const NotificationsView: React.FC = () => {
   const [editingId,  setEditingId]  = useState<string | null>(null); // null = new, string = editing existing
 
   // User picker
-  const [users,         setUsers]         = useState<SupabaseUser[]>([]);
+  const [users,         setUsers]         = useState<AdminUserRecipient[]>([]);
   const [loadingUsers,  setLoadingUsers]  = useState(false);
   const [userSearch,    setUserSearch]    = useState('');
-  const [selectedUsers, setSelectedUsers] = useState<SupabaseUser[]>([]);
+  const [selectedUsers, setSelectedUsers] = useState<AdminUserRecipient[]>([]);
 
   // History
   const [history,        setHistory]        = useState<Notification[]>([]);
@@ -51,11 +51,18 @@ export const NotificationsView: React.FC = () => {
   }, [targetType]);
 
   const fetchUsers = async () => {
-    if (users.length > 0) return; // already loaded
+    if (users.length > 0) return users;
     setLoadingUsers(true);
-    const { data } = await supabase.from('users').select('id,full_name,email,avatar_url,mobile').order('full_name');
-    setUsers((data as SupabaseUser[]) || []);
-    setLoadingUsers(false);
+    try {
+      const recipients = await listAdminUserRecipients();
+      setUsers(recipients);
+      return recipients;
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Users could not be loaded.', 'error');
+      return [];
+    } finally {
+      setLoadingUsers(false);
+    }
   };
 
   const fetchHistory = async () => {
@@ -71,7 +78,7 @@ export const NotificationsView: React.FC = () => {
     (u.mobile || '').includes(userSearch)
   );
 
-  const toggleUser = (u: SupabaseUser) =>
+  const toggleUser = (u: AdminUserRecipient) =>
     setSelectedUsers(prev => prev.find(x => x.id === u.id) ? prev.filter(x => x.id !== u.id) : [...prev, u]);
 
   const resetForm = () => {
@@ -118,12 +125,7 @@ export const NotificationsView: React.FC = () => {
 
     if (n.target_type === 'individual' && n.target_user_ids?.length > 0) {
       // ensure users are loaded
-      let allUsers = users;
-      if (allUsers.length === 0) {
-        const { data } = await supabase.from('users').select('id,full_name,email,avatar_url,mobile').order('full_name');
-        allUsers = (data as SupabaseUser[]) || [];
-        setUsers(allUsers);
-      }
+      const allUsers = users.length > 0 ? users : await fetchUsers();
       setSelectedUsers(allUsers.filter(u => n.target_user_ids.includes(u.id)));
     } else {
       setSelectedUsers([]);

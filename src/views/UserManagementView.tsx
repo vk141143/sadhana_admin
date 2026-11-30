@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../services/supabaseClient';
+import { deleteAdminUsers, listAdminUsers, updateAdminUser } from '../services/adminUsers';
 import { SupabaseUser } from '../types';
 
 export const UserManagementView: React.FC = () => {
@@ -13,36 +13,38 @@ export const UserManagementView: React.FC = () => {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetchUsers();
-    const channel = supabase
-      .channel('public:users')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, fetchUsers)
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    void fetchUsers();
   }, []);
 
   const fetchUsers = async () => {
     setLoading(true);
-    const { data, error } = await supabase.from('users').select('*').order('created_at', { ascending: false });
-    if (error) setError(error.message);
-    else setUsers(data as SupabaseUser[]);
-    setLoading(false);
+    setError('');
+    try {
+      setUsers(await listAdminUsers());
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'User records could not be loaded.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDeleteUsers = async (ids: string[]) => {
     if (!confirm(`Delete ${ids.length} user(s)? This cannot be undone.`)) return;
-    const { error } = await supabase.from('users').delete().in('id', ids);
-    if (error) { alert(error.message); return; }
-    setSelectedIds([]);
+    try {
+      await deleteAdminUsers(ids);
+      setSelectedIds([]);
+      await fetchUsers();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'The user records could not be deleted.');
+    }
   };
 
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingUser) return;
     setSaving(true);
-    const { error } = await supabase
-      .from('users')
-      .update({
+    try {
+      await updateAdminUser(editingUser.id, {
         full_name: editingUser.full_name,
         email: editingUser.email,
         mobile: editingUser.mobile,
@@ -50,13 +52,14 @@ export const UserManagementView: React.FC = () => {
         books_read: editingUser.books_read,
         events_count: editingUser.events_count,
         chant_count: editingUser.chant_count,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', editingUser.id);
-    setSaving(false);
-    if (error) { alert(error.message); return; }
-    setEditingUser(null);
-    fetchUsers();
+      });
+      setEditingUser(null);
+      await fetchUsers();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'The user record could not be updated.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleExportCSV = () => {

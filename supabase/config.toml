@@ -1,0 +1,12 @@
+project_id = "yzsfbxvygvxcbyipjzjo"
+
+[functions.admin-mobile-notifications]
+verify_jwt = true
+
+# The handler verifies both Supabase Auth and Firebase Auth customer tokens.
+[functions.register-device-token]
+verify_jwt = false
+
+# Supports verified Supabase Auth and Firebase Auth customer tokens.
+[functions.customer-notification-feed]
+verify_jwt = false

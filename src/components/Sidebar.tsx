@@ -27,6 +27,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'daily-content', label: 'Daily Content', icon: 'auto_awesome' },
     { id: 'banners', label: 'Banner Images', icon: 'add_photo_alternate' },
     { id: 'notifications', label: 'Notifications', icon: 'notifications', section: 'Engagement' },
+    { id: 'mobile-notifications', label: 'Mobile Notifications', icon: 'send_to_mobile' },
     { id: 'emotions', label: 'Emotions', icon: 'psychology' },
     { id: 'healing-content', label: 'Healing Content', icon: 'healing' },
     { id: 'user-journeys', label: 'User Journeys', icon: 'auto_stories' },

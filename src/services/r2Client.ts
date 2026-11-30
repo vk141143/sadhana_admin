@@ -23,8 +23,13 @@ const upload = async (file: File, key: string): Promise<string> => {
 
 // ── Non-festival uploads (unchanged) ─────────────────────────────────────────
 
-// Same authenticated r2-upload endpoint, using XHR for byte-level progress.
-async function uploadFestivalFile(file: File, key: string, onProgress: (value: number) => void): Promise<string> {
+async function uploadWithProgress(
+  file: File,
+  key: string,
+  onProgress: (value: number) => void,
+  timeoutMs: number | null,
+  progressLimit = 99,
+): Promise<string> {
   const { data, error } = await supabase.auth.getSession();
   if (error || !data.session) throw new Error('Sign in as an administrator to upload media.');
   return new Promise((resolve, reject) => {
@@ -33,9 +38,9 @@ async function uploadFestivalFile(file: File, key: string, onProgress: (value: n
     request.setRequestHeader('Authorization', `Bearer ${data.session.access_token}`);
     request.setRequestHeader('apikey', supabaseAnonKey);
     request.setRequestHeader('x-r2-key', key);
-    request.setRequestHeader('Content-Type', file.type);
-    request.timeout = 180000;
-    request.upload.onprogress = event => { if (event.lengthComputable) onProgress(Math.min(99, Math.round(event.loaded / event.total * 100))); };
+    request.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    request.timeout = timeoutMs ?? 0;
+    request.upload.onprogress = event => { if (event.lengthComputable) onProgress(Math.min(progressLimit, Math.round(event.loaded / event.total * 100))); };
     request.onerror = () => reject(new Error('Media upload failed. Check your connection and retry.'));
     request.ontimeout = () => reject(new Error('Media upload timed out.'));
     request.onabort = () => reject(new Error('Media upload was interrupted.'));
@@ -49,6 +54,11 @@ async function uploadFestivalFile(file: File, key: string, onProgress: (value: n
     };
     onProgress(0); request.send(file);
   });
+}
+
+// Same authenticated r2-upload endpoint, using XHR for byte-level progress.
+async function uploadFestivalFile(file: File, key: string, onProgress: (value: number) => void): Promise<string> {
+  return uploadWithProgress(file, key, onProgress, 180000);
 }
 
 export const uploadToR2 = async (file: File, subfolder: string) => {
@@ -74,8 +84,18 @@ export const uploadChapterImageToR2 = (file: File, scriptureId: string) => {
   return upload(file, `images/chapters/${scriptureId}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`);
 };
 
-export const uploadAudioToR2 = (file: File) =>
-  upload(file, `audio/${Date.now()}-${Math.random().toString(36).slice(2)}.${file.name.split('.').pop() || 'mp3'}`);
+const audioR2Key = (file: File) =>
+  `audio/${Date.now()}-${Math.random().toString(36).slice(2)}.${file.name.split('.').pop() || 'mp3'}`;
+
+export const uploadAudioToR2 = (file: File) => upload(file, audioR2Key(file));
+
+export const uploadAudioReplacementToR2 = async (
+  file: File,
+  onProgress: (value: number) => void,
+): Promise<{ key: string; url: string }> => {
+  const key = audioR2Key(file);
+  return { key, url: await uploadWithProgress(file, key, onProgress, null, 100) };
+};
 
 // ── Festival uploads — slug/year path structure ───────────────────────────────
 // Path: festivals/{festival-slug}/{year}/{subfolder}/{timestamp}-{random}.{ext}

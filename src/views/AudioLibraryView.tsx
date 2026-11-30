@@ -1,23 +1,36 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '../services/supabaseClient';
-import { uploadAudioToR2 } from '../services/r2Client';
+import { deleteFromR2, uploadAudioReplacementToR2, uploadAudioToR2 } from '../services/r2Client';
+import { buildAudioTrackEditPayload, persistAudioTrackEdit } from '../services/audioTrackEditing';
+import { validateAudioSource, type AudioSourceInformation } from '../services/audioSourceValidation';
 
 interface Album { id: string; title: string; artist: string; cover_url: string; }
 interface Track {
   id: string;
   title: string;
-  artist: string;
-  album_id: string;
-  language: string;
-  duration: string;
+  artist: string | null;
+  album_id: string | null;
+  language: string | null;
+  duration: string | null;
   is_premium: boolean;
-  audio_url: string;
+  audio_url: string | null;
   status: 'Active' | 'Draft';
   created_at: string;
+  source_youtube_url: string | null;
+  source_channel_name: string | null;
+  source_description: string | null;
 }
 
+type ReplacementUpload = { key: string; url: string };
+type ReplacementStatus = 'idle' | 'uploading' | 'processing' | 'success' | 'error';
+const supportedAudioExtensions = new Set(['mp3', 'wav', 'flac', 'm4a']);
 const inputCls = 'w-full bg-[#0c1321] border border-white/10 rounded-xl py-2.5 px-3.5 text-xs text-[#dce2f6] placeholder-[#d0c5af]/30 focus:ring-1 focus:ring-[#f2ca50] outline-none transition-all';
 const labelCls = 'text-[10px] font-semibold text-[#f2ca50] block mb-1.5';
+
+const audioFileName = (url: string): string => {
+  const path = url.split('?')[0].split('/').pop() || url;
+  try { return decodeURIComponent(path); } catch { return path; }
+};
 
 export const AudioLibraryView: React.FC = () => {
   const [albums,          setAlbums]          = useState<Album[]>([]);
@@ -29,6 +42,7 @@ export const AudioLibraryView: React.FC = () => {
   // Modal
   const [modalOpen,    setModalOpen]    = useState(false);
   const [editTrack,    setEditTrack]    = useState<Track | null>(null);
+  const [formStep,     setFormStep]     = useState<1 | 2>(1);
   const [saving,       setSaving]       = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Track | null>(null);
   const [deleting,     setDeleting]     = useState(false);
@@ -41,10 +55,20 @@ export const AudioLibraryView: React.FC = () => {
   const [isPremium,  setIsPremium]  = useState(false);
   const [status,     setStatus]     = useState<Track['status']>('Active');
   const [audioFile,  setAudioFile]  = useState<File | null>(null);
+  const [uploadedAudioUrl, setUploadedAudioUrl] = useState('');
+  const [sourceYouTubeUrl, setSourceYouTubeUrl] = useState('');
+  const [sourceChannelName, setSourceChannelName] = useState('');
+  const [sourceDescription, setSourceDescription] = useState('');
+  const [replacementUpload, setReplacementUpload] = useState<ReplacementUpload | null>(null);
+  const [replacementStatus, setReplacementStatus] = useState<ReplacementStatus>('idle');
+  const [replacementProgress, setReplacementProgress] = useState(0);
+  const [replacementError, setReplacementError] = useState('');
   const [dragOver,   setDragOver]   = useState(false);
   const [uploading,  setUploading]  = useState(false);
-  const [uploadPct,  setUploadPct]  = useState(0);
   const audioInputRef = useRef<HTMLInputElement>(null);
+  const replacementInputRef = useRef<HTMLInputElement>(null);
+  const replacementUploadTask = useRef<Promise<void> | null>(null);
+  const saveInFlight = useRef(false);
 
   const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
     setToast({ msg, type });
@@ -68,82 +92,274 @@ export const AudioLibraryView: React.FC = () => {
 
   const filteredTracks = tracks.filter(t => t.album_id === selectedAlbumId);
   const selectedAlbum  = albums.find(a => a.id === selectedAlbumId);
+  const replacementBusy = replacementStatus === 'uploading' || replacementStatus === 'processing';
 
   const openAdd = () => {
     setEditTrack(null);
     setTitle(''); setArtist(''); setAlbumId(selectedAlbumId || albums[0]?.id || '');
     setLanguage('Sanskrit'); setIsPremium(false); setStatus('Active');
-    setAudioFile(null); setUploadPct(0);
+    setAudioFile(null); setUploadedAudioUrl('');
+    setSourceYouTubeUrl(''); setSourceChannelName(''); setSourceDescription('');
+    setReplacementUpload(null); setReplacementStatus('idle'); setReplacementProgress(0); setReplacementError('');
+    setFormStep(1);
     setModalOpen(true);
   };
 
   const openEdit = (t: Track) => {
     setEditTrack(t);
-    setTitle(t.title); setArtist(t.artist); setAlbumId(t.album_id);
-    setLanguage(t.language); setIsPremium(t.is_premium); setStatus(t.status);
-    setAudioFile(null); setUploadPct(0);
+    setTitle(t.title); setArtist(t.artist ?? ''); setAlbumId(t.album_id || '');
+    setLanguage(t.language ?? ''); setIsPremium(t.is_premium); setStatus(t.status);
+    setAudioFile(null); setUploadedAudioUrl('');
+    setSourceYouTubeUrl(t.source_youtube_url ?? '');
+    setSourceChannelName(t.source_channel_name ?? '');
+    setSourceDescription(t.source_description ?? '');
+    setReplacementUpload(null); setReplacementStatus('idle'); setReplacementProgress(0); setReplacementError('');
+    setFormStep(1);
     setModalOpen(true);
   };
 
-  const handleAudioFile = (file: File) => {
-    if (!file.type.startsWith('audio/')) { showToast('Please select an audio file', 'error'); return; }
+  const validateAudioFile = (file: File): boolean => {
+    const extension = file.name.split('.').pop()?.toLowerCase();
+    if (!file.type.startsWith('audio/') || !extension || !supportedAudioExtensions.has(extension)) {
+      showToast('Please select an MP3, WAV, FLAC, or M4A audio file', 'error');
+      return false;
+    }
+    return true;
+  };
+
+  const handleReplacementAudioFile = async (file: File) => {
+    if (replacementUploadTask.current || saveInFlight.current || !validateAudioFile(file)) return;
     setAudioFile(file);
+    setReplacementUpload(null);
+    setReplacementProgress(0);
+    setReplacementError('');
+    setReplacementStatus('uploading');
+
+    const task = uploadAudioReplacementToR2(file, percent => {
+      setReplacementProgress(percent);
+      if (percent >= 100) setReplacementStatus('processing');
+    }).then(upload => {
+      setReplacementUpload(upload);
+      setReplacementStatus('success');
+      showToast('Replacement audio uploaded. Save Changes to apply it.');
+    }).catch(error => {
+      const message = error instanceof Error ? error.message : 'Unknown upload error';
+      setReplacementError(message);
+      setReplacementStatus('error');
+      showToast('Replacement upload failed: ' + message, 'error');
+    }).finally(() => {
+      replacementUploadTask.current = null;
+    });
+    replacementUploadTask.current = task;
+    await task;
   };
 
-  // Fake progress bar during upload
-  const fakeProgress = () => {
-    setUploadPct(0);
-    const iv = setInterval(() => setUploadPct(p => { if (p >= 90) { clearInterval(iv); return 90; } return p + 10; }), 200);
-    return iv;
+  const handleAudioFile = (file: File) => {
+    if (saveInFlight.current || uploading) return;
+    if (!validateAudioFile(file)) return;
+    if (editTrack) {
+      void handleReplacementAudioFile(file);
+      return;
+    }
+    setAudioFile(file);
+    setUploadedAudioUrl('');
   };
 
-  const handleSave = async () => {
-    if (!title.trim() || !albumId) { showToast('Title and album are required', 'error'); return; }
-    if (!editTrack && !audioFile) { showToast('Please upload an audio file', 'error'); return; }
+  const uploadSelectedAudio = async (): Promise<string | null> => {
+    if (!audioFile) return uploadedAudioUrl || null;
+    if (uploadedAudioUrl) return uploadedAudioUrl;
 
-    setSaving(true);
-    let audio_url = editTrack?.audio_url || '';
-
-    if (audioFile) {
-      setUploading(true);
-      const iv = fakeProgress();
-      try {
-        audio_url = await uploadAudioToR2(audioFile);
-        clearInterval(iv); setUploadPct(100);
-      } catch (e: any) {
-        clearInterval(iv);
-        showToast('Audio upload failed: ' + e.message, 'error');
-        setSaving(false); setUploading(false); return;
-      }
+    setUploading(true);
+    try {
+      const url = await uploadAudioToR2(audioFile);
+      setUploadedAudioUrl(url);
+      return url;
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Unknown upload error';
+      showToast('Audio upload failed: ' + message, 'error');
+      return null;
+    } finally {
       setUploading(false);
     }
+  };
 
-    // Parse duration from audio file if available
-    let duration = editTrack?.duration || '0:00';
-    if (audioFile) {
-      try {
-        duration = await new Promise<string>(res => {
-          const a = document.createElement('audio');
-          a.src = URL.createObjectURL(audioFile);
-          a.onloadedmetadata = () => {
-            const s = Math.floor(a.duration);
-            res(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
-          };
-          a.onerror = () => res('0:00');
-        });
-      } catch { /* keep default */ }
+  const handleNextStep = async () => {
+    if (!title.trim() || !albumId) { showToast('Title and album are required', 'error'); return; }
+    if (editTrack) { setFormStep(2); return; }
+    if (!audioFile) { showToast('Please upload an audio file', 'error'); return; }
+    if (saveInFlight.current) return;
+
+    saveInFlight.current = true;
+    setSaving(true);
+    try {
+      const audioUrl = await uploadSelectedAudio();
+      if (!audioUrl) return;
+      showToast('Audio uploaded successfully.');
+      setFormStep(2);
+    } finally {
+      setSaving(false);
+      saveInFlight.current = false;
+    }
+  };
+
+  const readAudioDuration = async (file: File): Promise<string | null> => {
+    try {
+      const objectUrl = URL.createObjectURL(file);
+      return await new Promise<string | null>(resolve => {
+        const audio = document.createElement('audio');
+        audio.preload = 'metadata';
+        audio.onloadedmetadata = () => {
+          const seconds = Math.floor(audio.duration);
+          URL.revokeObjectURL(objectUrl);
+          resolve(Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : null);
+        };
+        audio.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(null);
+        };
+        audio.src = objectUrl;
+      });
+    } catch {
+      return null;
+    }
+  };
+
+  const saveNewTrack = async (sourceInfo: AudioSourceInformation | null = null) => {
+    if (!title.trim() || !albumId) { showToast('Title and album are required', 'error'); return; }
+    if (!audioFile) { showToast('Please upload an audio file', 'error'); return; }
+    if (saveInFlight.current) return;
+
+    saveInFlight.current = true;
+    setSaving(true);
+    try {
+      const audioUrl = await uploadSelectedAudio();
+      if (!audioUrl) return;
+      const duration = await readAudioDuration(audioFile);
+      const payload = {
+        title: title.trim(),
+        artist: artist.trim() || null,
+        album_id: albumId,
+        language,
+        is_premium: isPremium,
+        status,
+        audio_url: audioUrl,
+        duration: duration ?? '0:00',
+        source_youtube_url: sourceInfo?.youtubeUrl ?? null,
+        source_channel_name: sourceInfo?.channelName ?? null,
+        source_description: sourceInfo?.description ?? null,
+      };
+      const { error } = await supabase.from('audio_tracks').insert(payload);
+      if (error) { showToast(error.message, 'error'); return; }
+      showToast('Track added!');
+      setModalOpen(false);
+      fetchAll();
+    } finally {
+      setSaving(false);
+      saveInFlight.current = false;
+    }
+  };
+
+  const saveEditedTrack = async () => {
+    if (!editTrack || !title.trim() || !albumId) {
+      showToast('Title and album are required', 'error');
+      return;
+    }
+    if (replacementStatus === 'uploading' || replacementStatus === 'processing' || saveInFlight.current) return;
+
+    const sourceChanged =
+      sourceYouTubeUrl.trim() !== (editTrack.source_youtube_url ?? '').trim() ||
+      sourceChannelName.trim() !== (editTrack.source_channel_name ?? '').trim() ||
+      sourceDescription.trim() !== (editTrack.source_description ?? '').trim();
+    let sourceInfo: AudioSourceInformation | null = null;
+    if (sourceChanged) {
+      const validation = validateAudioSource(sourceYouTubeUrl, sourceChannelName, sourceDescription);
+      if (validation.error) { showToast(validation.error, 'error'); return; }
+      sourceInfo = validation.source;
     }
 
-    const payload = { title: title.trim(), artist: artist.trim() || null, album_id: albumId, language, is_premium: isPremium, status, audio_url, duration };
-    const { error } = editTrack
-      ? await supabase.from('audio_tracks').update(payload).eq('id', editTrack.id)
-      : await supabase.from('audio_tracks').insert(payload);
+    saveInFlight.current = true;
+    setSaving(true);
+    try {
+      const replacementDuration = replacementUpload && audioFile
+        ? await readAudioDuration(audioFile)
+        : undefined;
+      const payload = buildAudioTrackEditPayload(editTrack, {
+        title,
+        artist,
+        albumId,
+        language,
+        status,
+        isPremium,
+        sourceChanged,
+        source: sourceInfo,
+        replacement: replacementUpload
+          ? { url: replacementUpload.url, ...(replacementDuration ? { duration: replacementDuration } : {}) }
+          : null,
+      });
+      if (Object.keys(payload).length === 0) {
+        showToast('No changes to save.');
+        return;
+      }
 
-    setSaving(false);
-    if (error) { showToast(error.message, 'error'); return; }
-    showToast(editTrack ? 'Track updated!' : 'Track added!');
-    setModalOpen(false);
-    fetchAll();
+      const result = await persistAudioTrackEdit(editTrack.id, payload, replacementUpload?.key);
+      if (result.error) {
+        if (replacementUpload && !result.cleanupError) {
+          setReplacementUpload(null);
+          setAudioFile(null);
+          setReplacementStatus('error');
+          setReplacementError('The replacement was removed after the update failed. Select it again to retry.');
+          if (replacementInputRef.current) replacementInputRef.current.value = '';
+        }
+        showToast(
+          result.cleanupError
+            ? `Track update failed: ${result.error}. Replacement cleanup failed: ${result.cleanupError}. The original audio is unchanged.`
+            : replacementUpload
+              ? `Track update failed: ${result.error}. The replacement was cleaned up; the original audio is unchanged.`
+              : `Track update failed: ${result.error}`,
+          'error',
+        );
+        return;
+      }
+
+      showToast('Track updated!');
+      setModalOpen(false);
+      fetchAll();
+    } finally {
+      setSaving(false);
+      saveInFlight.current = false;
+    }
+  };
+
+  const handleSaveWithSource = () => {
+    if (editTrack) {
+      void saveEditedTrack();
+      return;
+    }
+    const { source, error } = validateAudioSource(sourceYouTubeUrl, sourceChannelName, sourceDescription);
+    if (error) { showToast(error, 'error'); return; }
+    void saveNewTrack(source);
+  };
+
+  const removeReplacementUpload = async () => {
+    if (!replacementUpload || replacementStatus !== 'success' || saveInFlight.current) return;
+    saveInFlight.current = true;
+    setReplacementStatus('processing');
+    try {
+      await deleteFromR2(replacementUpload.key);
+      setReplacementUpload(null);
+      setAudioFile(null);
+      setReplacementStatus('idle');
+      setReplacementProgress(0);
+      setReplacementError('');
+      if (replacementInputRef.current) replacementInputRef.current.value = '';
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown cleanup error';
+      setReplacementStatus('success');
+      setReplacementError(`Could not remove the pending replacement: ${message}`);
+      showToast(`Could not remove replacement upload: ${message}`, 'error');
+    } finally {
+      saveInFlight.current = false;
+    }
   };
 
   const handleDelete = async () => {
@@ -293,130 +509,253 @@ export const AudioLibraryView: React.FC = () => {
       {/* Add / Edit Track Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setModalOpen(false)} />
-          <div className="relative w-full max-w-lg bg-[#19202e] border border-[#f2ca50]/20 rounded-3xl shadow-2xl overflow-hidden">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => { if (!saving && !uploading && !replacementBusy) setModalOpen(false); }} />
+          <div className="relative w-full max-w-lg max-h-[90vh] bg-[#19202e] border border-[#f2ca50]/20 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
 
             <div className="px-6 pt-6 pb-4 border-b border-white/10 flex items-center justify-between">
-              <h3 className="font-serif-headline text-lg font-bold text-[#f2ca50]">{editTrack ? 'Edit Track' : 'Add Audio Track'}</h3>
-              <button onClick={() => setModalOpen(false)} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#d0c5af]/60 hover:text-white hover:bg-white/10 transition-all">
+              <div>
+                <h3 className="font-serif-headline text-lg font-bold text-[#f2ca50]">
+                  {editTrack ? formStep === 1 ? 'Edit Track' : 'Audio & Source Information' : formStep === 1 ? 'Add Audio Track' : 'Source Information'}
+                </h3>
+                <p className="mt-1 text-[10px] text-[#d0c5af]/50">Step {formStep} of 2</p>
+              </div>
+              <button onClick={() => setModalOpen(false)} disabled={saving || uploading || replacementBusy} className="w-8 h-8 rounded-xl flex items-center justify-center text-[#d0c5af]/60 hover:text-white hover:bg-white/10 transition-all disabled:opacity-40">
                 <span className="material-symbols-outlined text-lg">close</span>
               </button>
             </div>
 
-            <div className="px-6 py-5 space-y-4 max-h-[70vh] overflow-y-auto">
+            <div className="px-6 py-5 space-y-4 overflow-y-auto">
 
-              {/* Title */}
-              <div>
-                <label className={labelCls}>Track Title *</label>
-                <input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Mahamrityunjaya Mantra" className={inputCls} />
-              </div>
-
-              {/* Artist */}
-              <div>
-                <label className={labelCls}>Artist <span className="text-[#d0c5af]/30 font-normal">(optional)</span></label>
-                <input value={artist} onChange={e => setArtist(e.target.value)} placeholder="e.g. Traditional Chants" className={inputCls} />
-              </div>
-
-              {/* Album dropdown */}
-              <div>
-                <label className={labelCls}>Album *</label>
-                {albums.length === 0 ? (
-                  <p className="text-xs text-rose-400/80 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2.5">
-                    No albums found. <span className="font-semibold">Create an album first</span> from the Albums section.
-                  </p>
-                ) : (
-                  <select value={albumId} onChange={e => setAlbumId(e.target.value)} className={inputCls}>
-                    <option value="">— Select Album —</option>
-                    {albums.map(a => (
-                      <option key={a.id} value={a.id}>{a.title} — {a.artist}</option>
-                    ))}
-                  </select>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              {formStep === 1 ? (
+                <>
                 <div>
-                  <label className={labelCls}>Language</label>
-                  <input value={language} onChange={e => setLanguage(e.target.value)} placeholder="Sanskrit" className={inputCls} />
+                  <label className={labelCls}>Track Title *</label>
+                  <input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Mahamrityunjaya Mantra" className={inputCls} disabled={saving} />
                 </div>
                 <div>
-                  <label className={labelCls}>Status</label>
-                  <select value={status} onChange={e => setStatus(e.target.value as Track['status'])} className={inputCls}>
-                    <option value="Active">Active</option>
-                    <option value="Draft">Draft</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Premium toggle */}
-              <label className="flex items-center gap-3 cursor-pointer bg-[#0c1321] rounded-xl px-3 py-3 border border-white/10">
-                <div onClick={() => setIsPremium(p => !p)} className={`relative w-10 h-5 rounded-full transition-colors cursor-pointer ${isPremium ? 'bg-[#f2ca50]' : 'bg-white/10'}`}>
-                  <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${isPremium ? 'left-5' : 'left-0.5'}`} />
+                  <label className={labelCls}>Artist <span className="text-[#d0c5af]/30 font-normal">(optional)</span></label>
+                  <input value={artist} onChange={e => setArtist(e.target.value)} placeholder="e.g. Traditional Chants" className={inputCls} disabled={saving} />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-[#dce2f6]">Premium Only</p>
-                  <p className="text-[10px] text-[#d0c5af]/40">Restrict to premium subscribers</p>
-                </div>
-              </label>
-
-              {/* Audio file upload — drag & drop */}
-              <div>
-                <label className={labelCls}>{editTrack ? 'Replace Audio File' : 'Audio File *'}</label>
-                <input ref={audioInputRef} type="file" accept="audio/*" className="hidden" onChange={e => e.target.files?.[0] && handleAudioFile(e.target.files[0])} />
-                <div
-                  onClick={() => audioInputRef.current?.click()}
-                  onDragOver={e => { e.preventDefault(); setDragOver(true); }}
-                  onDragLeave={() => setDragOver(false)}
-                  onDrop={e => { e.preventDefault(); setDragOver(false); const f = e.dataTransfer.files[0]; if (f) handleAudioFile(f); }}
-                  className={`w-full rounded-xl border-2 border-dashed cursor-pointer transition-all p-5 flex flex-col items-center gap-2 text-center
-                    ${dragOver ? 'border-[#f2ca50] bg-[#f2ca50]/5' : audioFile ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-white/10 bg-[#0c1321] hover:border-[#f2ca50]/30'}`}
-                >
-                  <span className={`material-symbols-outlined text-3xl ${audioFile ? 'text-emerald-400' : 'text-[#d0c5af]/30'}`}>
-                    {audioFile ? 'audio_file' : 'upload_file'}
-                  </span>
-                  {audioFile ? (
-                    <div>
-                      <p className="text-xs font-semibold text-emerald-400">{audioFile.name}</p>
-                      <p className="text-[10px] text-[#d0c5af]/40 mt-0.5">{(audioFile.size / 1024 / 1024).toFixed(2)} MB</p>
-                    </div>
+                  <label className={labelCls}>Album *</label>
+                  {albums.length === 0 ? (
+                    <p className="text-xs text-rose-400/80 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2.5">
+                      No albums found. <span className="font-semibold">Create an album first</span> from the Albums section.
+                    </p>
                   ) : (
-                    <div>
-                      <p className="text-xs text-[#d0c5af]/60">Drag & drop audio file here</p>
-                      <p className="text-[10px] text-[#d0c5af]/30 mt-0.5">MP3, WAV, FLAC, M4A supported</p>
-                    </div>
+                    <select value={albumId} onChange={e => setAlbumId(e.target.value)} className={inputCls} disabled={saving}>
+                      <option value="">— Select Album —</option>
+                      {albums.map(a => (
+                        <option key={a.id} value={a.id}>{a.title} — {a.artist}</option>
+                      ))}
+                    </select>
                   )}
                 </div>
 
-                {/* Upload progress */}
-                {uploading && (
-                  <div className="mt-2 space-y-1">
-                    <div className="flex items-center justify-between text-[10px] text-[#d0c5af]/50">
-                      <span>Uploading to Cloudflare R2...</span>
-                      <span>{uploadPct}%</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-                      <div className="h-full bg-[#f2ca50] rounded-full transition-all duration-300" style={{ width: `${uploadPct}%` }} />
-                    </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelCls}>Language</label>
+                    <input value={language} onChange={e => setLanguage(e.target.value)} placeholder="Sanskrit" className={inputCls} disabled={saving} />
                   </div>
-                )}
+                  <div>
+                    <label className={labelCls}>Status</label>
+                    <select value={status} onChange={e => setStatus(e.target.value as Track['status'])} className={inputCls} disabled={saving}>
+                      <option value="Active">Active</option>
+                      <option value="Draft">Draft</option>
+                    </select>
+                  </div>
+                </div>
+                <label className="flex items-center gap-3 cursor-pointer bg-[#0c1321] rounded-xl px-3 py-3 border border-white/10">
+                  <div onClick={() => { if (!saving) setIsPremium(p => !p); }} className={`relative w-10 h-5 rounded-full transition-colors ${saving ? 'cursor-not-allowed' : 'cursor-pointer'} ${isPremium ? 'bg-[#f2ca50]' : 'bg-white/10'}`}>
+                    <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${isPremium ? 'left-5' : 'left-0.5'}`} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-[#dce2f6]">Premium Only</p>
+                    <p className="text-[10px] text-[#d0c5af]/40">Restrict to premium subscribers</p>
+                  </div>
+                </label>
 
-                {/* Existing audio preview when editing */}
-                {editTrack?.audio_url && !audioFile && (
-                  <div className="mt-2 flex items-center gap-2 bg-[#0c1321] rounded-xl px-3 py-2 border border-white/10">
-                    <span className="material-symbols-outlined text-[#f2ca50] text-sm">audio_file</span>
-                    <p className="text-[10px] text-[#d0c5af]/60 truncate flex-1">Current: {editTrack.audio_url.split('/').pop()}</p>
-                    <audio controls src={editTrack.audio_url} className="h-6 w-28" />
+                {!editTrack && (
+                  <div>
+                    <label className={labelCls}>Audio File *</label>
+                    <input
+                      ref={audioInputRef}
+                      type="file"
+                      accept=".mp3,.wav,.flac,.m4a,audio/mpeg,audio/wav,audio/flac,audio/mp4"
+                      className="hidden"
+                      disabled={saving || uploading}
+                      onChange={e => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (file) handleAudioFile(file);
+                      }}
+                    />
+                    <div
+                      onClick={() => !saving && !uploading && audioInputRef.current?.click()}
+                      onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+                      onDragLeave={() => setDragOver(false)}
+                      onDrop={e => { e.preventDefault(); setDragOver(false); const f = e.dataTransfer.files[0]; if (f && !saving && !uploading) handleAudioFile(f); }}
+                      className={`w-full rounded-xl border-2 border-dashed cursor-pointer transition-all p-5 flex flex-col items-center gap-2 text-center
+                        ${dragOver ? 'border-[#f2ca50] bg-[#f2ca50]/5' : audioFile ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-white/10 bg-[#0c1321] hover:border-[#f2ca50]/30'}`}
+                    >
+                      <span className={`material-symbols-outlined text-3xl ${audioFile ? 'text-emerald-400' : 'text-[#d0c5af]/30'}`}>
+                        {audioFile ? 'audio_file' : 'upload_file'}
+                      </span>
+                      {audioFile ? (
+                        <div>
+                          <p className="text-xs font-semibold text-emerald-400">{audioFile.name}</p>
+                          <p className="text-[10px] text-[#d0c5af]/40 mt-0.5">{(audioFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                        </div>
+                      ) : (
+                        <div>
+                          <p className="text-xs text-[#d0c5af]/60">Drag & drop audio file here</p>
+                          <p className="text-[10px] text-[#d0c5af]/30 mt-0.5">MP3, WAV, FLAC, M4A supported</p>
+                        </div>
+                      )}
+                    </div>
+
+                    {uploading && (
+                      <div className="mt-3 space-y-2" role="status" aria-live="polite">
+                        <p className="text-[10px] text-[#d0c5af]/60">Uploading and processing audio in Cloudflare R2. Large files may take several minutes.</p>
+                        <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                          <div className="h-full w-1/3 bg-[#f2ca50] rounded-full animate-pulse" />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
+                </>
+              ) : (
+                <>
+                  {editTrack && (
+                    <section className="space-y-3 rounded-xl border border-white/10 bg-[#0c1321] p-4">
+                      <div>
+                        <h4 className="text-xs font-semibold text-[#dce2f6]">Current Audio File</h4>
+                        <p className={`mt-1 text-[10px] ${editTrack.audio_url ? 'text-emerald-400' : 'text-rose-400'}`}>
+                          {editTrack.audio_url ? 'Stored audio reference available' : 'No audio URL is recorded'}
+                        </p>
+                      </div>
+                      {editTrack.audio_url ? (
+                        <div className="space-y-2">
+                          <p className="text-xs text-[#dce2f6] break-all">{audioFileName(editTrack.audio_url)}</p>
+                          <a href={editTrack.audio_url} target="_blank" rel="noreferrer" className="block truncate text-[10px] text-[#d0c5af]/50 underline" title={editTrack.audio_url}>
+                            {editTrack.audio_url}
+                          </a>
+                        </div>
+                      ) : null}
+                      <div className="border-t border-white/10 pt-3">
+                        <label className={labelCls}>Replace Audio <span className="text-[#d0c5af]/30 font-normal">(optional)</span></label>
+                        <input
+                          ref={replacementInputRef}
+                          type="file"
+                          accept=".mp3,.wav,.flac,.m4a,audio/mpeg,audio/wav,audio/flac,audio/mp4"
+                          className="hidden"
+                          disabled={saving || replacementBusy || replacementStatus === 'success'}
+                          onChange={e => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (file) handleAudioFile(file);
+                          }}
+                        />
+                        <div
+                          onClick={() => !saving && !replacementBusy && replacementStatus !== 'success' && replacementInputRef.current?.click()}
+                          onDragOver={e => { e.preventDefault(); if (!saving && !replacementBusy && replacementStatus !== 'success') setDragOver(true); }}
+                          onDragLeave={() => setDragOver(false)}
+                          onDrop={e => {
+                            e.preventDefault();
+                            setDragOver(false);
+                            const file = e.dataTransfer.files[0];
+                            if (file && !saving && !replacementBusy && replacementStatus !== 'success') handleAudioFile(file);
+                          }}
+                          className={`rounded-xl border border-dashed p-4 text-center transition-colors
+                            ${replacementBusy || replacementStatus === 'success' ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-[#f2ca50]/40'}
+                            ${dragOver ? 'border-[#f2ca50] bg-[#f2ca50]/5' : 'border-white/10'}`}
+                        >
+                          <p className="text-xs text-[#d0c5af]/70">
+                            {audioFile ? audioFile.name : 'Choose or drop a replacement audio file'}
+                          </p>
+                          <p className="mt-1 text-[10px] text-[#d0c5af]/40">MP3, WAV, FLAC, M4A</p>
+                        </div>
+                        {(replacementBusy || replacementStatus === 'success') && (
+                          <div className="mt-3 space-y-1.5" role="status" aria-live="polite">
+                            <div className="flex items-center justify-between text-[10px] text-[#d0c5af]/60">
+                              <span>
+                                {replacementStatus === 'uploading' ? 'Uploading replacement...' :
+                                  replacementStatus === 'processing' ? 'Processing replacement...' :
+                                    'Replacement uploaded successfully'}
+                              </span>
+                              <span>{replacementStatus === 'success' ? 100 : replacementProgress}%</span>
+                            </div>
+                            <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all ${replacementStatus === 'success' ? 'bg-emerald-400' : 'bg-[#f2ca50]'}`}
+                                style={{ width: `${replacementStatus === 'processing' || replacementStatus === 'success' ? 100 : replacementProgress}%` }}
+                              />
+                            </div>
+                            {replacementStatus === 'success' && (
+                              <button type="button" onClick={() => void removeReplacementUpload()} disabled={saving} className="mt-1 text-[10px] text-[#d0c5af]/60 underline disabled:opacity-40">
+                                Remove pending replacement
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        {replacementStatus === 'error' && (
+                          <p className="mt-2 text-[10px] text-rose-400" role="alert">
+                            Replacement upload failed: {replacementError}. The current audio will be kept.
+                          </p>
+                        )}
+                      </div>
+                    </section>
+                  )}
+
+                  <p className="text-xs text-[#d0c5af]/60">
+                    {editTrack
+                      ? 'Update the original YouTube source details. Clear all three fields to remove source information.'
+                      : 'Add the original YouTube source details, or skip this step to save without source information.'}
+                  </p>
+                  <div>
+                    <label className={labelCls}>YouTube Video URL</label>
+                    <input value={sourceYouTubeUrl} onChange={e => setSourceYouTubeUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." className={inputCls} autoComplete="url" disabled={saving} />
+                  </div>
+                  <div>
+                    <label className={labelCls}>YouTube Channel Name</label>
+                    <input value={sourceChannelName} onChange={e => setSourceChannelName(e.target.value)} placeholder="Original channel name" className={inputCls} disabled={saving} />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Source Description</label>
+                    <textarea value={sourceDescription} onChange={e => setSourceDescription(e.target.value)} placeholder="Briefly explain where this audio originated and its original content/source." className={`${inputCls} min-h-24 resize-y`} rows={4} disabled={saving} />
+                  </div>
+                </>
+              )}
             </div>
 
-            <div className="px-6 pb-6 pt-4 border-t border-white/10 flex items-center justify-end gap-3">
-              <button onClick={() => setModalOpen(false)} className="px-4 py-2.5 rounded-xl border border-white/10 text-[#d0c5af] text-xs font-semibold hover:bg-white/5 transition-all">Cancel</button>
-              <button onClick={handleSave} disabled={saving || uploading} className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#f2ca50] text-[#3c2f00] font-bold text-xs hover:brightness-110 transition-all disabled:opacity-50">
-                {(saving || uploading) && <span className="material-symbols-outlined text-sm animate-spin">progress_activity</span>}
-                {uploading ? 'Uploading...' : saving ? 'Saving...' : editTrack ? 'Update Track' : 'Add Track'}
-              </button>
+            <div className="px-6 pb-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-end gap-3">
+              {formStep === 1 ? (
+                <>
+                  <button onClick={() => setModalOpen(false)} disabled={saving || uploading} className="px-4 py-2.5 rounded-xl border border-white/10 text-[#d0c5af] text-xs font-semibold hover:bg-white/5 transition-all disabled:opacity-50">Cancel</button>
+                  <button onClick={() => void handleNextStep()} disabled={saving || uploading} className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#f2ca50] text-[#3c2f00] font-bold text-xs hover:brightness-110 transition-all disabled:opacity-50">
+                    {(saving || uploading) && <span className="material-symbols-outlined text-sm animate-spin">progress_activity</span>}
+                    {uploading ? 'Uploading...' : saving ? 'Processing...' : editTrack ? 'Continue' : 'Add Track'}
+                  </button>
+                </>
+              ) : editTrack ? (
+                <>
+                  <button onClick={() => setFormStep(1)} disabled={saving || replacementBusy} className="px-4 py-2.5 rounded-xl border border-white/10 text-[#d0c5af] text-xs font-semibold hover:bg-white/5 transition-all disabled:opacity-50">Back</button>
+                  <button onClick={handleSaveWithSource} disabled={saving || replacementBusy} className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#f2ca50] text-[#3c2f00] font-bold text-xs hover:brightness-110 transition-all disabled:opacity-50">
+                    {saving && <span className="material-symbols-outlined text-sm animate-spin">progress_activity</span>}
+                    {saving ? 'Saving Changes...' : 'Save Changes'}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button onClick={() => setFormStep(1)} disabled={saving || uploading} className="px-4 py-2.5 rounded-xl border border-white/10 text-[#d0c5af] text-xs font-semibold hover:bg-white/5 transition-all disabled:opacity-50">Back</button>
+                  <button onClick={() => void saveNewTrack(null)} disabled={saving || uploading} className="px-4 py-2.5 rounded-xl border border-white/10 text-[#d0c5af] text-xs font-semibold hover:bg-white/5 transition-all disabled:opacity-50">Skip</button>
+                  <button onClick={handleSaveWithSource} disabled={saving || uploading} className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#f2ca50] text-[#3c2f00] font-bold text-xs hover:brightness-110 transition-all disabled:opacity-50">
+                    {saving && <span className="material-symbols-outlined text-sm animate-spin">progress_activity</span>}
+                    {saving ? 'Saving...' : 'Save Track'}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

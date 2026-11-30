@@ -34,6 +34,7 @@ import { supabase } from './services/supabaseClient';
 import { DailyContentView } from './views/DailyContentView';
 import { BannerImagesView } from './views/BannerImagesView';
 import { NotificationsView } from './views/NotificationsView';
+import { MobileNotificationsView } from './views/MobileNotificationsView';
 import { EmotionsView } from './views/cms/EmotionsView';
 import { HealingContentView } from './views/cms/HealingContentView';
 import { UserJourneysView } from './views/cms/UserJourneysView';
@@ -222,6 +223,8 @@ export const App: React.FC = () => {
         return <BannerImagesView />;
       case 'notifications':
         return <NotificationsView />;
+      case 'mobile-notifications':
+        return <MobileNotificationsView />;
       case 'emotions':
         return <EmotionsView />;
       case 'healing-content':

@@ -127,7 +127,8 @@ export type NavigationTab =
   | 'spiritual-insights'
   | 'daily-content'
   | 'banners'
-  | 'notifications';
+  | 'notifications'
+  | 'mobile-notifications';
 
 export type ContentStatus = 'Draft' | 'Published' | 'Archived';
 
