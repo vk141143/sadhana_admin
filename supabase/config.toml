@@ -1,5 +1,8 @@
 project_id = "yzsfbxvygvxcbyipjzjo"
 
+[functions.chant-admin]
+verify_jwt = true
+
 [functions.admin-mobile-notifications]
 verify_jwt = true
 

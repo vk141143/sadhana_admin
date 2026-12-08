@@ -123,12 +123,16 @@ export type NavigationTab =
   | 'badges'
   | 'guided-sessions'
   | 'meditation-library'
+  | 'meditation-albums'
+  | 'meditation-tracks'
+  | 'meditation-bells'
   | 'recommendation-engine'
   | 'spiritual-insights'
   | 'daily-content'
   | 'banners'
   | 'notifications'
-  | 'mobile-notifications';
+  | 'mobile-notifications'
+  | `chanting-management-${'overview' | 'categories' | 'slokas' | 'stotras' | 'mantras' | 'media'}`;
 
 export type ContentStatus = 'Draft' | 'Published' | 'Archived';
 
@@ -294,9 +298,14 @@ export interface FestivalOccurrence {
   festival_date: string;
   // Panchanga
   tithi_name: string;
+  tithi_start: string | null;
+  tithi_end: string | null;
   paksha: '' | 'Shukla Paksha' | 'Krishna Paksha';
   nakshatra_name: string;
+  nakshatra_start: string | null;
+  nakshatra_end: string | null;
   yoga_name: string;
+  karana_name: string;
   // Auspicious timings
   shubha_muhurta_start: string | null;
   shubha_muhurta_end: string | null;

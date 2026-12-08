@@ -116,6 +116,59 @@ export const Step1BasicInfo: React.FC<Props> = ({
         </div>
       </div>
 
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <label className={lbl}>Associated Deities</label>
+          <button
+            type="button"
+            onClick={() => setFormData({
+              ...formData,
+              associated_deities: [...(formData.associated_deities || []), { name: '', role: '' }],
+            })}
+            className="px-3 py-1.5 bg-[#f2ca50]/10 text-[#f2ca50] text-xs font-semibold rounded-lg hover:bg-[#f2ca50]/20"
+          >
+            Add Deity
+          </button>
+        </div>
+        {(formData.associated_deities || []).map((deity: { name: string; role?: string }, index: number) => (
+          <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+            <input
+              className={ipt}
+              value={deity.name || ''}
+              aria-label={`Associated deity ${index + 1}`}
+              onChange={event => {
+                const associated_deities = [...formData.associated_deities];
+                associated_deities[index] = { ...deity, name: event.target.value };
+                setFormData({ ...formData, associated_deities });
+              }}
+              placeholder="Deity name"
+            />
+            <input
+              className={ipt}
+              value={deity.role || ''}
+              aria-label={`Associated deity ${index + 1} role`}
+              onChange={event => {
+                const associated_deities = [...formData.associated_deities];
+                associated_deities[index] = { ...deity, role: event.target.value };
+                setFormData({ ...formData, associated_deities });
+              }}
+              placeholder="Role (optional)"
+            />
+            <button
+              type="button"
+              onClick={() => setFormData({
+                ...formData,
+                associated_deities: formData.associated_deities.filter((_: unknown, i: number) => i !== index),
+              })}
+              className="px-2 text-rose-400 hover:text-rose-300"
+              aria-label={`Remove associated deity ${index + 1}`}
+            >
+              <span className="material-symbols-outlined text-sm">delete</span>
+            </button>
+          </div>
+        ))}
+      </div>
+
       <div>
         <label className={lbl}>Short Description <span className="text-rose-400">*</span></label>
         <textarea

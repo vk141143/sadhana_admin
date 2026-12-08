@@ -41,14 +41,14 @@ const handler = createSadhanaMediaHandler({
   async authorize(request) {
     await requireAdmin(request, true);
   },
-  async createSignedUpload({ objectKey, contentType, contentLength }) {
+  async createSignedUpload({ objectKey, contentType, contentLength, allowReplace }) {
     const { bucket, client } = storageConfig();
     const command = new PutObjectCommand({
       Bucket: bucket,
       Key: objectKey,
       ContentType: contentType,
       ContentLength: contentLength,
-      IfNoneMatch: '*',
+      IfNoneMatch: allowReplace ? undefined : '*',
     });
     return await getSignedUrl(client, command, { expiresIn: 300 });
   },

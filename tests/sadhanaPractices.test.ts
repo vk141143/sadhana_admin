@@ -17,6 +17,12 @@ import {
 } from '../src/services/sadhanaPracticeValidation.ts';
 
 const practiceId = 'd2a876b3-7810-4b26-81ad-b895584cb001';
+test('meditation category link survives editing and is cleared for other categories', () => {
+  const form = formFromPractice({ ...practiceRow, meditation_category_id: practiceId });
+  assert.equal(inputFromForm(form).meditation_category_id, practiceId);
+  assert.equal(inputFromForm(switchPracticeCategory(form, 'gratitude')).meditation_category_id, null);
+  assert.equal(inputFromForm(switchPracticeCategory(switchPracticeCategory(form, 'japa'), 'meditation')).meditation_category_id, practiceId);
+});
 const practiceRow: SadhanaPractice = {
   id: practiceId,
   name: 'Breath Meditation',

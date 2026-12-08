@@ -1,0 +1,454 @@
+MEDITATION LIBRARY IMPLEMENTATION AND DATABASE GAP ANALYSIS
+
+Scope and architecture
+The existing sidebar route in src/App.tsx continues to render MeditationLibraryView.
+The real meditationLibraryService invokes authenticated Supabase Edge Functions;
+no mockDB fallback or sample content is used. Existing requireAdmin verifies the
+Supabase user, confirmed email, active administrator and editor/super_admin write
+role. Viewers can read and preview. No Customer App repository was changed.
+
+Files changed for this task
+src/services/meditationLibraryService.ts
+src/views/cms/MeditationLibraryView.tsx
+supabase/functions/meditation-admin/index.ts
+
+Files added for this task
+src/services/meditationExperience.ts
+src/views/cms/MeditationExperienceFields.tsx
+src/views/cms/MeditationPhaseLanguages.tsx
+supabase/functions/_shared/meditationAdminContent.ts
+tests/meditationLibrary.test.ts
+supabase/migrations/038_meditation_library_enhancements.sql
+supabase/038_meditation_library_diagnostics.sql
+supabase/038_meditation_library_verification.sql
+supabase/038_meditation_library_delivery.txt (this file)
+Previous Sadhana edits and migration 037 from the earlier task remain in the
+workspace and were not expanded by this task.
+
+Database comparison against the supplied schema and migration 021
+Already available, reused unchanged:
+- meditation_categories: id, name, slug, description, icon_url, cover_image_url,
+  display_order, is_active and timestamps.
+- meditation_stages: category_id, name, slug, description, stage_number,
+  difficulty, estimated_duration_minutes, cover_image_url, display_order,
+  is_active and timestamps. Existing category FK reused.
+- meditation_practices: category_id and stage_id FKs; name/slug/subtitle,
+  description/instructions, meditation_type/difficulty, default duration and
+  presets, requires_audio/allow_silent_mode, has_ambient_audio/has_bell,
+  cover_image_url, benefits/tags, featured/order/active flags and timestamps.
+- meditation_audio_assets: practice relationship, audio_type, language_code,
+  title, storage_provider/storage_key/public_url, duration/file size/MIME,
+  default/order/active flags. Existing enum includes bell and instruction.
+- meditation_session_phases: practice_id, phase_name/type, duration_seconds,
+  instructions, audio_asset_id FK, display_order and created_at.
+- meditation_practice_translations: practice/language relationship, display
+  name, subtitle, description, instructions and benefits.
+- meditation_stage_practices: stage/practice relationships and ordering.
+- chants, chant_translations and chant_media already own mantra content,
+  meaning, pronunciation, repetition targets and chanting audio.
+
+Genuine additions in 038:
+- Nullable status distinguishes draft/published/inactive/archived. Existing
+  rows keep status NULL and their original is_active value. No backfill guesses
+  which existing inactive records were drafts. Explicit status is checked
+  against is_active. New records are forced inactive draft by the Edge Function.
+- short_description: distinct from detailed description and subtitle.
+- player_background_url: distinct artwork for the player. Cover doubles as
+  thumbnail, so no redundant thumbnail column was added.
+- experience_config JSONB: typed, bounded application configuration for flags,
+  timer bounds, breathing timings, bell enable flags and completion intent.
+  No existing meditation configuration column is present in the supplied schema.
+  Phase scripts are NOT stored here. A database object-type check supplements
+  comprehensive shared application validation.
+- chant_id: FK to canonical chants rather than duplicating mantra content.
+- start/interval/end_bell_asset_id: nullable FKs to existing audio assets.
+  Null selects a common default; one uploaded bell may serve every role.
+- preview_audio_asset_id and breathing_audio_asset_id: FKs to existing assets.
+- phases gain ambient_audio_asset_id and base language_code.
+- meditation_phase_translations is the only new table: localized scripts for
+  existing phases, unique by phase/language, with active-parent public SELECT
+  policy. No browser write grants are added.
+- Upsert unique indexes are added only if equivalent valid immediate unique
+  indexes are absent. Migration 021 declares these but the supplied export does
+  not show them: translation practice/language, stage/practice and recommendation
+  practice/date. Duplicates abort instead of being deleted.
+- A phase practice/order index supports the phase list filter and ordering.
+- meditation_admin_reorder_phases validates the exact phase set and updates the
+  order atomically. EXECUTE is restricted to service_role; the Edge Function
+  checks administrator authorization before invoking it.
+
+No SQL needed for upload progress, search/filter controls, previews, client
+pagination, MIME/size/signature validation, HTTPS checks, or response projection.
+The existing phase audio FK already exists. Same-practice and stage/category
+compatibility are validated on merged records server-side. No new XP function,
+customer session table, or duplicate meditation/chant catalogue was introduced.
+
+Data compatibility
+Run diagnostics before applying SQL. Review duplicates, orphan IDs, mismatched
+stage/category or phase/audio relationships, silent records requiring audio,
+missing/out-of-range duration presets and incompatible partially deployed config.
+No automatic data cleanup is included. Legacy inactive records remain inactive;
+NULL status does not mean draft. Migration 021 contains unquoted enum literals;
+do not replay it as a bootstrap script. 038 assumes the supplied baseline exists.
+
+Screens and functionality
+Existing practice/category/stage/recommendation/tracking screens retained.
+Practice list now includes counts from real records, name/category/type/difficulty/
+status filters, newest/order sort, 12-row pages, category/difficulty/updated date,
+audio counts, edit/preview/publish/deactivate/archive controls. API catalog reads
+fetch successive 500-row pages to avoid silently truncating counts at 1000.
+Experience settings are grouped in expandable sections. Silent mode clears the
+required-audio flag; guided audio may be optional in Both mode. Breathing and
+mantra sections are conditional. Six languages support text-only translations.
+Phases support scripts, narration, ambient audio, language, translation, preview,
+manual ordering and drag/drop or Move up/down with atomic persistence.
+New practice creation saves draft; existing edits save the existing lifecycle
+state. This is not a versioned draft-copy system for already published content.
+
+R2 and safe replacement
+Existing sadhanaMediaService -> sadhana-media sign -> R2 conditional PUT -> complete
+verifies file metadata/signature before returning a generated object key and URL.
+Existing limits: 10 MiB images (JPEG/PNG/WebP), 25 MiB audio (MP3/M4A/WAV/OGG/WebM).
+No new upload system or credentials. No automatic WebP transcoding was present;
+WebP uploads are accepted. The meditation-admin function uses R2_PUBLIC_URL and
+SUPABASE_URL already configured for the project and re-invokes sadhana-media with
+the administrator Authorization/apikey when a media URL changes. Arbitrary external
+URLs cannot be attached as newly uploaded media. Unchanged legacy URLs remain.
+Audio replacements update the existing asset only after upload verification.
+Failures retain old metadata. Removing an optional image clears only its reference;
+audio can be unpublished. R2 objects are not physically deleted, including unused
+replacement uploads. This intentionally protects shared references and allows retry;
+reference-aware orphan cleanup remains an operational task, not a browser action.
+
+Customer data contract (new fields require client implementation)
+Read active meditation_categories and meditation_stages, and active
+meditation_practices. Explicit status must be published; NULL status uses legacy
+is_active. Archive and inactive set is_active=false, preserving old read policies.
+Read practice translations by practice_id/language_code. Never fabricate missing
+translations. Read phases by practice_id ordered by display_order,created_at,id;
+base language_code describes instructions. Read phase translations by phase_id
+and language_code. Audio/ambient references belong to that phase's practice.
+Read audio assets by practice_id, is_active=true. Metadata remains in the existing
+shape: audio_type/language/title/storage_key/public_url/duration/MIME/size/default.
+Use the optional preview_audio_asset_id and breathing_audio_asset_id explicitly.
+Start/interval/end bell flags live in experience_config; each nullable bell FK is
+an override. If absent, choose a visible active is_default bell asset from a
+published meditation, ordered by display_order then id. The same asset can serve
+all three positions. No default bell sound is fabricated or uploaded automatically.
+A shared bell owner's publication must remain active for the asset to be publicly
+readable under the existing RLS. Unpublishing an owner can affect consumers;
+review shared content dependencies before deactivation.
+experience_config schema is exported as MeditationExperience in
+src/services/meditationExperience.ts. It contains mode (audio/non_audio/both),
+timer_enabled/script_enabled/background_enabled/breathing_animation/repetition_counter,
+selectable_duration/custom_duration, min_seconds/max_seconds, bell flags and interval,
+inhale/hold/exhale/rest durations, cycles, animation_style, completion_rule,
+minimum_completion_percentage and sync_sadhana. Existing default/preset duration
+columns remain authoritative; values are validated against configured bounds.
+For NULL experience_config use existing legacy player behavior, not assumed new
+settings. Existing requires_audio/allow_silent_mode and ambient/bell flags remain.
+Mantra reads chant_id, then canonical chants, chant_translations and chant_media.
+Repetition targets and meaning come from that content; the Admin does not duplicate
+or mutate it in the Meditation Library.
+
+Completion and security boundary
+The new completion settings are content intent, NOT evidence of completed activity.
+The customer completion endpoint must verify elapsed time/audio/repetition evidence
+and eligibility before using existing XP logic. This repository does not contain
+the actual meditation player/completion implementation. New flags, independent
+bells, phase translations, custom durations and completion modes therefore require
+customer-side integration verification. No new XP awards or direct session writes
+were implemented. Preview only reads content and plays media.
+Existing RLS is unchanged. New phase translations have public read access only
+through an active parent practice and privileged server-side writes. Existing
+server-side service client use remains behind requireAdmin; no browser secret.
+
+Validation status
+Meditation Library coverage: 15 tests passed within the full suite (mock repository integration, not live); the initial focused run passed 13 before two additional regressions were added.
+Full unit suite: 238 passed, including existing admin authorization and upload tests.
+TypeScript: passed. Production build: passed; existing >500 kB chunk warning.
+Deno is not installed, so Deno Edge Function type checking was unavailable.
+SQL was not executed anywhere, including local databases, per instruction.
+Live Supabase, R2, browser interaction and customer end-to-end testing were not run.
+Final production build and TypeScript checks passed after the last UI edits. git diff --check passed.
+
+Manual deployment sequence
+1. Review/run diagnostic SQL and explicitly resolve any reported data issues.
+2. Review and manually apply migration 038. Never replay 021 wholesale.
+3. Run verification SQL; inspect relationships, indexes, RLS and RPC privileges.
+4. Deploy updated meditation-admin and Admin frontend using existing deployment.
+5. Verify authorized editor/viewer flows, uploads, publishing and customer playback
+   against a staging environment. Review the Customer App contract before enabling
+   new experience features for customers.
+6. Retain nullable schema additions on application rollback; do not discard authored
+   content. SQL contains further rollback guidance.
+
+FULL SQL FILE CONTENTS FOLLOW (for review; not executed)
+
+
+FILE: supabase/migrations/038_meditation_library_enhancements.sql
+
+-- MANUAL REVIEW / EXECUTION ONLY. Run the companion diagnostics first.
+-- Extends existing content tables; never alters XP or customer session tables.
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+
+ALTER TABLE public.meditation_practices
+  ADD COLUMN IF NOT EXISTS status text,
+  ADD COLUMN IF NOT EXISTS short_description text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS player_background_url text,
+  ADD COLUMN IF NOT EXISTS experience_config jsonb,
+  ADD COLUMN IF NOT EXISTS chant_id uuid,
+  ADD COLUMN IF NOT EXISTS start_bell_asset_id uuid,
+  ADD COLUMN IF NOT EXISTS interval_bell_asset_id uuid,
+  ADD COLUMN IF NOT EXISTS end_bell_asset_id uuid,
+  ADD COLUMN IF NOT EXISTS preview_audio_asset_id uuid,
+  ADD COLUMN IF NOT EXISTS breathing_audio_asset_id uuid;
+
+COMMENT ON COLUMN public.meditation_practices.status IS
+  'Null preserves legacy is_active semantics; new admin records are draft. Published iff is_active=true for explicit statuses.';
+COMMENT ON COLUMN public.meditation_practices.experience_config IS
+  'Version 1 experience flags, timer limits, breathing timings, bell enable flags and completion intent. Does not award XP; customer backend must explicitly support these settings.';
+COMMENT ON COLUMN public.meditation_practices.chant_id IS
+  'References canonical chant text, translations, repetition targets and chant_media; no duplicate mantra content.';
+COMMENT ON COLUMN public.meditation_practices.player_background_url IS 'Verified R2 player artwork; cover_image_url also serves as thumbnail.';
+COMMENT ON COLUMN public.meditation_practices.short_description IS 'Short catalogue summary; description retains detailed content.';
+
+ALTER TABLE public.meditation_session_phases
+  ADD COLUMN IF NOT EXISTS ambient_audio_asset_id uuid,
+  ADD COLUMN IF NOT EXISTS language_code text;
+COMMENT ON COLUMN public.meditation_session_phases.ambient_audio_asset_id IS 'Optional ambient/background audio belonging to the same practice.';
+COMMENT ON COLUMN public.meditation_session_phases.language_code IS 'Language of the base phase script; null for language-neutral content.';
+
+-- Add relationships by column identity, not by assumed existing names.
+DO $block$
+DECLARE entry record; source_att smallint; target_att smallint;
+BEGIN
+  FOR entry IN SELECT * FROM (VALUES
+    ('meditation_practices','chant_id','chants'),
+    ('meditation_practices','start_bell_asset_id','meditation_audio_assets'),
+    ('meditation_practices','interval_bell_asset_id','meditation_audio_assets'),
+    ('meditation_practices','end_bell_asset_id','meditation_audio_assets'),
+    ('meditation_practices','preview_audio_asset_id','meditation_audio_assets'),
+    ('meditation_practices','breathing_audio_asset_id','meditation_audio_assets'),
+    ('meditation_session_phases','ambient_audio_asset_id','meditation_audio_assets')
+  ) AS v(tbl,col,target)
+  LOOP
+    SELECT attnum INTO source_att FROM pg_attribute WHERE attrelid = ('public.'||entry.tbl)::regclass AND attname = entry.col AND NOT attisdropped;
+    SELECT attnum INTO target_att FROM pg_attribute WHERE attrelid = ('public.'||entry.target)::regclass AND attname = 'id' AND NOT attisdropped;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE contype='f'
+      AND conrelid=('public.'||entry.tbl)::regclass AND confrelid=('public.'||entry.target)::regclass
+      AND conkey=ARRAY[source_att] AND confkey=ARRAY[target_att]) THEN
+      EXECUTE format('ALTER TABLE public.%I ADD CONSTRAINT %I FOREIGN KEY (%I) REFERENCES public.%I(id) ON DELETE NO ACTION',
+        entry.tbl, entry.tbl||'_'||entry.col||'_fkey',entry.col,entry.target);
+    END IF;
+  END LOOP;
+END;
+$block$;
+
+DO $block$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.meditation_practices'::regclass AND conname='meditation_publication_state_check') THEN
+    ALTER TABLE public.meditation_practices ADD CONSTRAINT meditation_publication_state_check CHECK (
+      status IS NULL OR (status IN ('draft','published','inactive','archived') AND is_active=(status='published'))
+    );
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.meditation_practices'::regclass AND conname='meditation_experience_object_check') THEN
+    ALTER TABLE public.meditation_practices ADD CONSTRAINT meditation_experience_object_check
+      CHECK (experience_config IS NULL OR jsonb_typeof(experience_config)='object');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.meditation_session_phases'::regclass AND conname='meditation_phase_language_check') THEN
+    ALTER TABLE public.meditation_session_phases ADD CONSTRAINT meditation_phase_language_check
+      CHECK (language_code IS NULL OR language_code IN ('en','te','hi','kn','ta','ml'));
+  END IF;
+END;
+$block$;
+
+-- Only new table: localized scripts for existing relational phases.
+CREATE TABLE IF NOT EXISTS public.meditation_phase_translations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  phase_id uuid NOT NULL REFERENCES public.meditation_session_phases(id) ON DELETE CASCADE,
+  language_code text NOT NULL CHECK (language_code IN ('en','te','hi','kn','ta','ml')),
+  phase_name text NOT NULL DEFAULT '',
+  instructions text NOT NULL DEFAULT '',
+  UNIQUE (phase_id, language_code)
+);
+COMMENT ON TABLE public.meditation_phase_translations IS 'Language-specific names/scripts for existing meditation phases. Audio remains in meditation_audio_assets.';
+ALTER TABLE public.meditation_phase_translations ENABLE ROW LEVEL SECURITY;
+DO $block$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='meditation_phase_translations' AND policyname='meditation_phase_translations_public_read') THEN
+    CREATE POLICY meditation_phase_translations_public_read ON public.meditation_phase_translations
+      FOR SELECT TO anon, authenticated USING (EXISTS (
+        SELECT 1 FROM public.meditation_session_phases phase
+        JOIN public.meditation_practices practice ON practice.id=phase.practice_id
+        WHERE phase.id=phase_id AND practice.is_active
+      ));
+  END IF;
+END;
+$block$;
+GRANT SELECT ON public.meditation_phase_translations TO anon, authenticated;
+GRANT ALL ON public.meditation_phase_translations TO service_role;
+
+-- Existing upserts need these keys. Skip equivalent valid unique indexes.
+-- Any duplicates abort this transaction; no automatic cleanup.
+DO $block$
+DECLARE entry record; wanted smallint[];
+BEGIN
+  FOR entry IN SELECT * FROM (VALUES
+    ('meditation_practice_translations','practice_id','language_code'),
+    ('meditation_stage_practices','stage_id','practice_id'),
+    ('meditation_daily_recommendations','practice_id','recommendation_date')
+  ) AS v(tbl,first_col,second_col)
+  LOOP
+    SELECT array_agg(attnum ORDER BY attnum) INTO wanted FROM pg_attribute
+      WHERE attrelid=('public.'||entry.tbl)::regclass AND attname IN(entry.first_col,entry.second_col) AND NOT attisdropped;
+    IF NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid=('public.'||entry.tbl)::regclass
+      AND i.indisunique AND i.indisvalid AND i.indimmediate AND i.indpred IS NULL AND i.indexprs IS NULL
+      AND i.indnkeyatts=2 AND (SELECT array_agg(k ORDER BY k) FROM unnest(i.indkey::smallint[]) WITH ORDINALITY AS x(k,n) WHERE n<=i.indnkeyatts)=wanted) THEN
+      EXECUTE format('CREATE UNIQUE INDEX %I ON public.%I (%I,%I)', 'meditation_038_'||entry.tbl||'_upsert',entry.tbl,entry.first_col,entry.second_col);
+    END IF;
+  END LOOP;
+END;
+$block$;
+
+-- Phase lists filter by practice and order by these fields.
+CREATE INDEX IF NOT EXISTS meditation_phases_practice_order_038
+  ON public.meditation_session_phases(practice_id,display_order,created_at,id);
+
+-- Atomic reordering; only the existing authorized Edge Function may call it.
+CREATE OR REPLACE FUNCTION public.meditation_admin_reorder_phases(p_practice_id uuid, p_ids uuid[])
+RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp AS $function$
+DECLARE actual_ids uuid[];
+BEGIN
+  PERFORM 1 FROM public.meditation_practices WHERE id=p_practice_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Practice not found'; END IF;
+  PERFORM 1 FROM public.meditation_session_phases WHERE practice_id=p_practice_id FOR UPDATE;
+  SELECT coalesce(array_agg(id ORDER BY id),'{}'::uuid[]) INTO actual_ids
+    FROM public.meditation_session_phases WHERE practice_id=p_practice_id;
+  IF p_ids IS NULL OR cardinality(p_ids)<>cardinality(actual_ids)
+    OR (SELECT coalesce(array_agg(DISTINCT x ORDER BY x),'{}'::uuid[]) FROM unnest(p_ids) AS x)<>actual_ids THEN
+    RAISE EXCEPTION 'Phase set changed; reload before reordering';
+  END IF;
+  UPDATE public.meditation_session_phases p SET display_order=ordered.n-1
+    FROM unnest(p_ids) WITH ORDINALITY AS ordered(id,n)
+    WHERE p.id=ordered.id AND p.practice_id=p_practice_id;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.meditation_admin_reorder_phases(uuid,uuid[]) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.meditation_admin_reorder_phases(uuid,uuid[]) TO service_role;
+
+COMMIT;
+-- Rollback: roll back application deployment first. Prefer retaining nullable
+-- additions and saved content. Do not drop columns/table after authors use them.
+-- If unused, individually remove only objects proven created by this migration
+-- after backing up definitions/data. Never remove pre-existing unique indexes.
+-- No automatic destructive rollback is included.
+
+
+FILE: supabase/038_meditation_library_diagnostics.sql
+
+-- READ ONLY. Run before migration 038. Retain results; do not auto-clean data.
+SELECT table_name,column_name,data_type,is_nullable,column_default
+FROM information_schema.columns WHERE table_schema='public'
+  AND (table_name LIKE 'meditation_%' OR table_name IN ('chants','chant_translations','chant_media'))
+ORDER BY table_name,ordinal_position;
+
+SELECT conrelid::regclass AS table_name,conname,convalidated,pg_get_constraintdef(oid)
+FROM pg_constraint WHERE connamespace='public'::regnamespace
+  AND conrelid::regclass::text LIKE '%meditation%' ORDER BY table_name,conname;
+SELECT i.indrelid::regclass AS table_name,i.indisvalid,i.indisunique,i.indimmediate,pg_get_indexdef(i.indexrelid)
+FROM pg_index i WHERE i.indrelid::regclass::text LIKE '%meditation%' ORDER BY table_name;
+SELECT schemaname,tablename,policyname,roles,cmd,qual,with_check
+FROM pg_policies WHERE schemaname='public' AND tablename LIKE 'meditation_%';
+
+-- All duplicate queries must return zero rows before new upsert indexes.
+SELECT practice_id,language_code,count(*) FROM public.meditation_practice_translations
+GROUP BY practice_id,language_code HAVING count(*)>1;
+SELECT stage_id,practice_id,count(*) FROM public.meditation_stage_practices
+GROUP BY stage_id,practice_id HAVING count(*)>1;
+SELECT practice_id,recommendation_date,count(*) FROM public.meditation_daily_recommendations
+GROUP BY practice_id,recommendation_date HAVING count(*)>1;
+
+-- Existing cross-practice or orphan audio links require explicit review.
+SELECT p.id,p.practice_id,p.audio_asset_id,a.practice_id AS audio_practice_id
+FROM public.meditation_session_phases p LEFT JOIN public.meditation_audio_assets a ON a.id=p.audio_asset_id
+WHERE p.audio_asset_id IS NOT NULL AND a.practice_id IS DISTINCT FROM p.practice_id;
+SELECT p.id,p.category_id,p.stage_id,s.category_id AS stage_category
+FROM public.meditation_practices p LEFT JOIN public.meditation_stages s ON s.id=p.stage_id
+WHERE p.stage_id IS NOT NULL AND (s.id IS NULL OR s.category_id IS DISTINCT FROM p.category_id);
+SELECT a.id,a.practice_id FROM public.meditation_audio_assets a
+LEFT JOIN public.meditation_practices p ON p.id=a.practice_id WHERE p.id IS NULL;
+SELECT p.id,p.category_id FROM public.meditation_practices p
+LEFT JOIN public.meditation_categories c ON c.id=p.category_id WHERE p.category_id IS NOT NULL AND c.id IS NULL;
+SELECT p.id,p.practice_id FROM public.meditation_session_phases p
+LEFT JOIN public.meditation_practices m ON m.id=p.practice_id WHERE m.id IS NULL;
+
+-- Values the enhanced editor rejects. No records are modified by migration.
+SELECT id,name,default_duration_seconds,available_durations_seconds
+FROM public.meditation_practices
+WHERE default_duration_seconds NOT BETWEEN 1 AND 86400
+ OR available_durations_seconds IS NULL OR cardinality(available_durations_seconds) NOT BETWEEN 1 AND 30
+ OR EXISTS (SELECT 1 FROM unnest(available_durations_seconds) AS duration WHERE duration IS NULL OR duration NOT BETWEEN 1 AND 86400)
+ OR (meditation_type='silent' AND requires_audio);
+SELECT id,phase_name,duration_seconds,display_order FROM public.meditation_session_phases
+WHERE duration_seconds<0 OR display_order<0;
+
+-- Handles a partially applied earlier revision without referencing absent columns.
+SELECT id,to_jsonb(p)->'status' AS status,to_jsonb(p)->'experience_config' AS experience_config
+FROM public.meditation_practices p
+WHERE (to_jsonb(p)->>'status' IS NOT NULL AND
+  ((to_jsonb(p)->>'status') NOT IN ('draft','published','inactive','archived')
+   OR is_active IS DISTINCT FROM ((to_jsonb(p)->>'status')='published')))
+ OR (to_jsonb(p)->'experience_config' IS NOT NULL
+  AND to_jsonb(p)->'experience_config'<>'null'::jsonb
+  AND jsonb_typeof(to_jsonb(p)->'experience_config')<>'object');
+
+-- Existing inactive content is not assumed to be a draft; 038 preserves it.
+SELECT is_active,count(*) FROM public.meditation_practices GROUP BY is_active;
+
+
+FILE: supabase/038_meditation_library_verification.sql
+
+-- READ ONLY. Run after manual execution of 038.
+-- Required new columns: missing_columns must return zero rows.
+WITH required(tbl,col) AS (VALUES
+ ('meditation_practices','status'),('meditation_practices','short_description'),
+ ('meditation_practices','player_background_url'),('meditation_practices','experience_config'),
+ ('meditation_practices','chant_id'),('meditation_practices','start_bell_asset_id'),
+ ('meditation_practices','interval_bell_asset_id'),('meditation_practices','end_bell_asset_id'),
+ ('meditation_practices','preview_audio_asset_id'),('meditation_practices','breathing_audio_asset_id'),
+ ('meditation_session_phases','ambient_audio_asset_id'),('meditation_session_phases','language_code'),
+ ('meditation_phase_translations','phase_id'),('meditation_phase_translations','language_code'),
+ ('meditation_phase_translations','phase_name'),('meditation_phase_translations','instructions')
+)
+SELECT * FROM required r WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns c
+ WHERE c.table_schema='public' AND c.table_name=r.tbl AND c.column_name=r.col);
+
+SELECT conrelid::regclass AS table_name,conname,convalidated,pg_get_constraintdef(oid)
+FROM pg_constraint WHERE connamespace='public'::regnamespace AND conrelid::regclass::text LIKE '%meditation%'
+ORDER BY table_name,conname;
+SELECT i.indrelid::regclass AS table_name,i.indisvalid,i.indisunique,pg_get_indexdef(i.indexrelid)
+FROM pg_index i WHERE i.indrelid::regclass::text LIKE '%meditation%' ORDER BY table_name;
+
+-- Expect RLS enabled and public read policy restricted by active parent.
+SELECT relname,relrowsecurity FROM pg_class WHERE oid='public.meditation_phase_translations'::regclass;
+SELECT policyname,roles,cmd,qual FROM pg_policies WHERE schemaname='public' AND tablename='meditation_phase_translations';
+-- Expect false, false, true respectively.
+SELECT has_function_privilege('anon','public.meditation_admin_reorder_phases(uuid,uuid[])','EXECUTE') AS anon_execute,
+ has_function_privilege('authenticated','public.meditation_admin_reorder_phases(uuid,uuid[])','EXECUTE') AS authenticated_execute,
+ has_function_privilege('service_role','public.meditation_admin_reorder_phases(uuid,uuid[])','EXECUTE') AS service_execute;
+
+-- Every query below should return zero rows. Existing incompatibilities reported
+-- by preflight are not silently repaired by 038.
+SELECT t.id FROM public.meditation_phase_translations t LEFT JOIN public.meditation_session_phases p ON p.id=t.phase_id WHERE p.id IS NULL;
+SELECT p.id FROM public.meditation_practices p LEFT JOIN public.chants c ON c.id=p.chant_id WHERE p.chant_id IS NOT NULL AND c.id IS NULL;
+SELECT p.id,p.ambient_audio_asset_id FROM public.meditation_session_phases p
+LEFT JOIN public.meditation_audio_assets a ON a.id=p.ambient_audio_asset_id
+WHERE p.ambient_audio_asset_id IS NOT NULL AND (a.practice_id IS DISTINCT FROM p.practice_id OR a.audio_type NOT IN ('ambient','background'));
+SELECT p.id,v.asset_id FROM public.meditation_practices p
+CROSS JOIN LATERAL (VALUES(p.start_bell_asset_id),(p.interval_bell_asset_id),(p.end_bell_asset_id)) v(asset_id)
+LEFT JOIN public.meditation_audio_assets a ON a.id=v.asset_id
+WHERE v.asset_id IS NOT NULL AND (a.id IS NULL OR a.audio_type<>'bell');
+SELECT id,status,is_active FROM public.meditation_practices
+WHERE status IS NOT NULL AND is_active IS DISTINCT FROM (status='published');

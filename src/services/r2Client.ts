@@ -1,5 +1,6 @@
 import { validateEmotionImage } from './emotionValidation';
 import { validateFestivalMedia } from './festivalMediaValidation';
+import { validateChantUpload, type ChantMediaType } from './chantModel';
 import { supabase, supabaseUrl, supabaseAnonKey } from './supabaseClient';
 
 // Browser uploads are proxied through the authenticated r2-upload Edge Function.
@@ -158,3 +159,108 @@ export const deleteFromR2 = async (key: string): Promise<void> => {
   });
   if (error) throw error;
 };
+
+// ── Meditation Library uploads ───────────────────────────────────────────────
+// All use the same r2-upload Edge Function as every other image/audio upload.
+
+const ALLOWED_COVER_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png':  'png',
+  'image/webp': 'webp',
+};
+
+const ALLOWED_AUDIO_TYPES: Record<string, string> = {
+  'audio/mpeg':  'mp3',
+  'audio/mp4':   'm4a',
+  'audio/wav':   'wav',
+  'audio/ogg':   'ogg',
+  'audio/webm':  'webm',
+  'audio/x-wav': 'wav',
+  'audio/wave':  'wav',
+};
+
+const AUDIO_EXT_FALLBACK: Record<string, string> = {
+  mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav',
+  ogg: 'audio/ogg', webm: 'audio/webm',
+};
+
+const IMAGE_EXT_FALLBACK: Record<string, string> = {
+  webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+};
+
+function resolveFile(file: File, extFallback: Record<string, string>): { file: File; mime: string } {
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const mime = file.type || extFallback[ext] || '';
+  const resolved = mime !== file.type ? new File([file], file.name, { type: mime, lastModified: file.lastModified }) : file;
+  return { file: resolved, mime };
+}
+
+export async function uploadChantMediaToR2(
+  file: File,
+  chantId: string,
+  mediaType: ChantMediaType,
+  onProgress: (value: number) => void,
+): Promise<{ key: string; url: string; mimeType: string }> {
+  const imageTypes: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const audioTypes: Record<string, string> = {
+    'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/wav': 'wav', 'audio/x-wav': 'wav',
+    'audio/wave': 'wav', 'audio/ogg': 'ogg', 'audio/webm': 'webm',
+  };
+  const { file: uploadFile, mime } = resolveFile(file, mediaType === 'artwork'
+    ? { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
+    : { mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', webm: 'audio/webm' });
+  const extension = (mediaType === 'artwork' ? imageTypes : audioTypes)[mime];
+  if (!extension) throw new Error(mediaType === 'artwork'
+    ? 'Artwork must be JPEG, PNG, or WebP.'
+    : 'Audio must be MP3, M4A, WAV, OGG, or WebM.');
+  const key = `chants/${chantId}/${mediaType}/${crypto.randomUUID()}.${extension}`;
+  validateChantUpload(key, mime, file.size);
+  const url = await uploadWithProgress(uploadFile, key, onProgress, 300_000, 100);
+  return { key, url, mimeType: mime };
+}
+
+export async function uploadMeditationAudio(
+  file: File,
+  folder: 'bells' | 'tracks',
+  recordId: string,
+  onProgress: (value: number) => void,
+): Promise<{ key: string; url: string }> {
+  const { file: uploadFile, mime } = resolveFile(file, AUDIO_EXT_FALLBACK);
+  if (!ALLOWED_AUDIO_TYPES[mime])
+    throw new Error('Audio file must be MP3, M4A, WAV, OGG, or WebM.');
+  if (file.size <= 0 || file.size > 200 * 1024 * 1024)
+    throw new Error('Audio file must be between 1 byte and 200 MB.');
+  const key = `meditation/${folder}/${recordId}/audio.${ALLOWED_AUDIO_TYPES[mime]}`;
+  const url = await uploadWithProgress(uploadFile, key, onProgress, 600_000);
+  return { key, url };
+}
+
+export async function uploadMeditationThumbnail(
+  file: File,
+  recordId: string,
+  onProgress: (value: number) => void,
+): Promise<{ key: string; url: string }> {
+  const { file: uploadFile, mime } = resolveFile(file, IMAGE_EXT_FALLBACK);
+  if (!ALLOWED_COVER_TYPES[mime])
+    throw new Error('Thumbnail must be a JPEG, PNG, or WebP file.');
+  if (file.size <= 0 || file.size > 10 * 1024 * 1024)
+    throw new Error('Thumbnail must be between 1 byte and 10 MB.');
+  const key = `meditation/tracks/${recordId}/thumbnail.${ALLOWED_COVER_TYPES[mime]}`;
+  const url = await uploadWithProgress(uploadFile, key, onProgress, 120_000);
+  return { key, url };
+}
+
+export async function uploadMeditationCover(
+  file: File,
+  albumId: string,
+  onProgress: (value: number) => void,
+): Promise<{ key: string; url: string }> {
+  const { file: uploadFile, mime } = resolveFile(file, IMAGE_EXT_FALLBACK);
+  if (!ALLOWED_COVER_TYPES[mime])
+    throw new Error('Cover image must be a JPEG, PNG, or WebP file.');
+  if (file.size <= 0 || file.size > 10 * 1024 * 1024)
+    throw new Error('Cover image must be between 1 byte and 10 MB.');
+  const key = `meditation/albums/${albumId}/cover.${ALLOWED_COVER_TYPES[mime]}`;
+  const url = await uploadWithProgress(uploadFile, key, onProgress, 120_000);
+  return { key, url };
+}

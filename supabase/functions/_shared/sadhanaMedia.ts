@@ -1,6 +1,11 @@
 import { AccessError } from './adminPolicy.ts';
 
 export type PracticeMediaKind = 'image' | 'audio';
+type MeditationMediaRequest = {
+  library: 'albums' | 'tracks' | 'bells';
+  recordId: string;
+  asset: 'cover' | 'audio' | 'thumbnail';
+};
 
 const IMAGE_LIMIT = 10 * 1024 * 1024;
 const AUDIO_LIMIT = 25 * 1024 * 1024;
@@ -37,6 +42,7 @@ export interface SadhanaMediaDependencies {
     objectKey: string;
     contentType: string;
     contentLength: number;
+    allowReplace: boolean;
   }): Promise<string>;
   inspectObject(objectKey: string): Promise<PracticeMediaObject | null>;
   publicUrl(objectKey: string): string;
@@ -60,16 +66,42 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function objectKeyPattern(): RegExp {
-  return /^sadhana-practices\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png|webp|mp3|m4a|wav|ogg|webm)$/i;
+  return /^(?:sadhana-practices\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|meditation\/(?:albums\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/cover|tracks\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/(?:audio|thumbnail)|bells\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/audio))\.(?:jpg|png|webp|mp3|m4a|wav|ogg|webm)$/i;
+}
+
+function parseMeditationMedia(value: Record<string, unknown>, mediaType: PracticeMediaKind): MeditationMediaRequest | null {
+  const keys = ['library', 'record_id', 'asset'];
+  const hasAny = keys.some(key => Object.hasOwn(value, key));
+  if (!hasAny) return null;
+  if (keys.some(key => !Object.hasOwn(value, key)) ||
+      !['albums', 'tracks', 'bells'].includes(String(value.library)) ||
+      typeof value.record_id !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.record_id) ||
+      !['cover', 'audio', 'thumbnail'].includes(String(value.asset))) {
+    throw new MediaValidationError('A valid meditation media destination is required.', 400);
+  }
+  const matches = (value.library === 'albums' && value.asset === 'cover') ||
+    (value.library === 'tracks' && ['audio', 'thumbnail'].includes(String(value.asset))) ||
+    (value.library === 'bells' && value.asset === 'audio');
+  if (!matches) throw new MediaValidationError('The selected media type is not valid for this meditation asset.', 400);
+  if ((value.asset === 'audio') !== (mediaType === 'audio')) {
+    throw new MediaValidationError('The uploaded file type does not match the selected meditation asset.', 400);
+  }
+  return {
+    library: value.library as MeditationMediaRequest['library'],
+    recordId: value.record_id,
+    asset: value.asset as MeditationMediaRequest['asset'],
+  };
 }
 
 function parseUploadRequest(value: unknown): {
   mediaType: PracticeMediaKind;
   contentType: string;
   contentLength: number;
+  meditationMedia: MeditationMediaRequest | null;
 } {
   if (!isRecord(value) ||
-      Object.keys(value).some(key => !['action', 'media_type', 'content_type', 'size'].includes(key)) ||
+      Object.keys(value).some(key => !['action', 'media_type', 'content_type', 'size', 'library', 'record_id', 'asset'].includes(key)) ||
       value.action !== 'sign' ||
       (value.media_type !== 'image' && value.media_type !== 'audio') ||
       typeof value.content_type !== 'string' ||
@@ -88,7 +120,7 @@ function parseUploadRequest(value: unknown): {
   if (value.size > maxSize) {
     throw new MediaValidationError(`File exceeds the ${mediaType === 'image' ? '10 MB' : '25 MB'} limit.`, 413);
   }
-  return { mediaType, contentType, contentLength: value.size };
+  return { mediaType, contentType, contentLength: value.size, meditationMedia: parseMeditationMedia(value, mediaType) };
 }
 
 function expectedObjectType(objectKey: string): string | null {
@@ -161,20 +193,28 @@ export function createSadhanaMediaHandler(
     if (body.action === 'sign') {
       try {
         const upload = parseUploadRequest(body);
-        const objectId = (dependencies.createObjectId ?? (() => crypto.randomUUID()))().toLowerCase();
-        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(objectId)) {
-          return reply({ error: 'Media storage is temporarily unavailable.' }, 503);
-        }
         const extension = contentTypes[upload.mediaType][upload.contentType];
-        const objectKey = `sadhana-practices/${objectId}.${extension}`;
+        let objectKey: string;
+        if (upload.meditationMedia) {
+          const { library, recordId, asset } = upload.meditationMedia;
+          objectKey = `meditation/${library}/${recordId}/${asset}.${extension}`;
+        } else {
+          const objectId = (dependencies.createObjectId ?? (() => crypto.randomUUID()))().toLowerCase();
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(objectId)) {
+            return reply({ error: 'Media storage is temporarily unavailable.' }, 503);
+          }
+          objectKey = `sadhana-practices/${objectId}.${extension}`;
+        }
         const uploadUrl = await dependencies.createSignedUpload({
           objectKey,
           contentType: upload.contentType,
           contentLength: upload.contentLength,
+          allowReplace: upload.meditationMedia !== null,
         });
         return reply({
           upload_url: uploadUrl,
           object_key: objectKey,
+          allow_replace: upload.meditationMedia !== null,
           media_url: dependencies.publicUrl(objectKey),
           media_type: upload.mediaType,
           content_type: upload.contentType,

@@ -18,7 +18,7 @@ import { Step11Review }         from './Step11Review';
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (successMessage?: string) => void | Promise<void>;
   editingFestival?: FestivalFull | null;
 }
 
@@ -38,8 +38,11 @@ const emptyOccurrence = (): Partial<FestivalOccurrence> => ({
   year: new Date().getFullYear(),
   festival_date: '',
   tithi_name: '', paksha: '',
+  tithi_start: null, tithi_end: null,
   nakshatra_name: '',
+  nakshatra_start: null, nakshatra_end: null,
   yoga_name: '',
+  karana_name: '',
   shubha_muhurta_start: null, shubha_muhurta_end: null,
   puja_time_start: null, puja_time_end: null,
   rahu_kalam_start: null, rahu_kalam_end: null,
@@ -81,7 +84,7 @@ export const FestivalWizard: React.FC<Props> = ({ isOpen, onClose, onSuccess, ed
 
   const [formData, setFormData] = useState<any>(editingFestival ?? {
     name: '', alternate_name: '', slug: '', festival_type: 'Major Festival',
-    primary_deity: '', tradition: 'general', short_description: '',
+    primary_deity: '', associated_deities: [], tradition: 'general', short_description: '',
     is_active: true, status: 'Draft',
   });
   const [occurrence, setOccurrence] = useState<Partial<FestivalOccurrence>>(
@@ -123,7 +126,7 @@ export const FestivalWizard: React.FC<Props> = ({ isOpen, onClose, onSuccess, ed
     if (next > step && !(await save(formData.status || 'Draft', next))) return;
     setStep(next); setError(null);
   };
-  const save = async (status: 'Draft' | 'Published' | 'Archived', resumeStep = step) => {
+  const save = async (status: 'Draft' | 'Published' | 'Archived', resumeStep = step, closeAfterSave = false) => {
     if (savingRef.current || uploading) return;
     const found = validateFestival({ festival: formData, occurrence, content, settings }, status === 'Published');
     setIssues(found);
@@ -136,7 +139,7 @@ export const FestivalWizard: React.FC<Props> = ({ isOpen, onClose, onSuccess, ed
       setFormData((previous: any) => ({ ...previous, status }));
       savedSnapshot.current = JSON.stringify({ formData: { ...formData, status }, occurrence, content, settings });
       setNotice(status === 'Published' ? 'Festival published.' : status === 'Archived' ? 'Festival archived.' : 'Draft saved.');
-      onSuccess();
+      await onSuccess(closeAfterSave ? 'Festival changes saved successfully.' : undefined);
       // Refresh generated child IDs without replacing locally entered fields.
       try {
         const saved = await fetchFestivalFull(id);
@@ -146,6 +149,7 @@ export const FestivalWizard: React.FC<Props> = ({ isOpen, onClose, onSuccess, ed
         setContent(nextContent);
         savedSnapshot.current = JSON.stringify({ formData: { ...formData, status }, occurrence: nextOccurrence, content: nextContent, settings });
       } catch { setNotice('Saved. Could not refresh generated IDs; reopen the draft when the connection recovers.'); }
+      if (closeAfterSave) onClose();
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Festival could not be saved. Your changes are still here.');
@@ -153,6 +157,7 @@ export const FestivalWizard: React.FC<Props> = ({ isOpen, onClose, onSuccess, ed
   };
   const handleSaveDraft = () => save('Draft');
   const handlePublish = () => save('Published');
+  const handleSaveChanges = () => save(formData.status || 'Draft', step, true);
   const handleMedia = (items: FestivalMedia[]) => {
     setMedia(items);
     const cover = items.find(item => item.is_cover);
@@ -315,15 +320,27 @@ export const FestivalWizard: React.FC<Props> = ({ isOpen, onClose, onSuccess, ed
                 className="px-4 py-2 bg-[#f2ca50] text-[#3c2f00] rounded-xl text-sm font-bold disabled:opacity-40 hover:bg-[#ffe082] transition-colors"
               >Next</button>
             ) : (
-              <button
-                onClick={handlePublish}
-                disabled={loading || uploading}
-                className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold disabled:opacity-40 hover:bg-emerald-500 transition-colors flex items-center gap-2"
-              >
-                {loading
-                  ? <><span className="animate-spin material-symbols-outlined text-sm">hourglass_empty</span>Publishing…</>
-                  : <><span className="material-symbols-outlined text-sm">check_circle</span>Publish Festival</>}
-              </button>
+              editingFestival ? (
+                <button
+                  onClick={handleSaveChanges}
+                  disabled={loading || uploading}
+                  className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold disabled:opacity-40 hover:bg-emerald-500 transition-colors flex items-center gap-2"
+                >
+                  {loading
+                    ? <><span className="animate-spin material-symbols-outlined text-sm">hourglass_empty</span>Saving…</>
+                    : <><span className="material-symbols-outlined text-sm">check_circle</span>Save Changes</>}
+                </button>
+              ) : (
+                <button
+                  onClick={handlePublish}
+                  disabled={loading || uploading}
+                  className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-bold disabled:opacity-40 hover:bg-emerald-500 transition-colors flex items-center gap-2"
+                >
+                  {loading
+                    ? <><span className="animate-spin material-symbols-outlined text-sm">hourglass_empty</span>Publishing…</>
+                    : <><span className="material-symbols-outlined text-sm">check_circle</span>Publish Festival</>}
+                </button>
+              )
             )}
           </div>
         </div>

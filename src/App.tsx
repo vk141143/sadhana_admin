@@ -44,9 +44,12 @@ import { BadgesView } from './views/cms/BadgesView';
 import { StreakSystemView } from './views/cms/StreakSystemView';
 import { DailyChallengesView } from './views/cms/DailyChallengesView';
 import { GuidedSessionsView } from './views/cms/GuidedSessionsView';
-import { MeditationLibraryView } from './views/cms/MeditationLibraryView';
+import { MeditationAlbumsView } from './views/MeditationAlbumsView';
+import { MeditationTracksView } from './views/MeditationTracksView';
+import { MeditationBellSoundsView } from './views/MeditationBellSoundsView';
 import { RecommendationsView } from './views/cms/RecommendationsView';
 import { SpiritualInsightsView } from './views/cms/SpiritualInsightsView';
+import { ChantManagementView, type ChantManagementSection } from './views/ChantManagementView';
 
 export const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -188,6 +191,13 @@ export const App: React.FC = () => {
     if (currentTab.startsWith('sadhana-management-') && sections.includes(sadhanaSection)) {
       return <React.Fragment key={sadhanaSection}><SadhanaXpAdminView section={sadhanaSection} /><details className="m-8"><summary className="cursor-pointer text-[#f2ca50]">Legacy source audit and practice catalogue (unverified)</summary><SadhanaManagementView section={sadhanaSection} openPractices={() => setCurrentTab('sadhana-practices')} /></details></React.Fragment>;
     }
+    if (currentTab.startsWith('chanting-management-')) {
+      const chantingSection = currentTab.replace('chanting-management-', '') as ChantManagementSection;
+      if (chantingSection === 'slokas') return <ContentView />;
+      if (['overview', 'categories', 'stotras', 'mantras', 'media'].includes(chantingSection)) {
+        return <ChantManagementView section={chantingSection} />;
+      }
+    }
     const pending: Partial<Record<NavigationTab, string>> = {
       library: 'User Library',
 
@@ -244,7 +254,12 @@ export const App: React.FC = () => {
       case 'guided-sessions':
         return <GuidedSessionsView />;
       case 'meditation-library':
-        return <MeditationLibraryView />;
+      case 'meditation-albums':
+        return <MeditationAlbumsView />;
+      case 'meditation-tracks':
+        return <MeditationTracksView />;
+      case 'meditation-bells':
+        return <MeditationBellSoundsView />;
       case 'recommendation-engine':
         return <RecommendationsView />;
       case 'spiritual-insights':

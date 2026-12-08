@@ -1,0 +1,79 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { fetchMeditationBellSounds, type MeditationTrack } from '../../lib/meditationLibrary';
+import { SilentCountdown } from './silentCountdown';
+
+export function Guidance({ script }: { script: string }) {
+  // Render text through React: stored markup is never injected as HTML.
+  return <div>{script.split(/\n\s*\n/).map((paragraph, i) => {
+    if (paragraph.startsWith('## ')) return <h3 key={i}>{paragraph.slice(3)}</h3>;
+    if (paragraph.startsWith('# ')) return <h2 key={i}>{paragraph.slice(2)}</h2>;
+    return <p key={i} style={{ whiteSpace: 'pre-wrap', marginBlock: '1rem' }}>{paragraph}</p>;
+  })}</div>;
+}
+
+export function SilentMeditation({ track, onBack }: { track: MeditationTrack; onBack: () => void }) {
+  const options = track.timer_options_minutes ?? [];
+  const [minutes, setMinutes] = useState(options.includes(track.default_timer_minutes ?? 0) ? track.default_timer_minutes! : options[0] ?? 10);
+  const clock = useRef(new SilentCountdown());
+  const [seconds, setSeconds] = useState(minutes * 60);
+  const [state, setState] = useState('idle');
+  const [reading, setReading] = useState(false);
+  const [bellNotice, setBellNotice] = useState('');
+  const bell = useRef<HTMLAudioElement | null>(null);
+  const sounded = useRef(false);
+  const sync = () => { setSeconds(clock.current.tick()); setState(clock.current.state); };
+
+  useEffect(() => {
+    let active = true;
+    if (track.timer_enabled && track.completion_bell_enabled && track.completion_bell_id) {
+      fetchMeditationBellSounds().then(bells => {
+        if (!active) return;
+        const selected = bells.find(b => b.id === track.completion_bell_id);
+        if (selected) { bell.current = new Audio(selected.audio_url); bell.current.preload = 'auto'; }
+        else setBellNotice('The completion bell is unavailable. Your session will finish silently.');
+      }).catch(() => { if (active) setBellNotice('The completion bell is unavailable. Your session will finish silently.'); });
+    }
+    return () => { active = false; clock.current.stop(); bell.current?.pause(); bell.current = null; };
+  }, [track.id]);
+
+  useEffect(() => {
+    if (state !== 'running') return;
+    const tick = () => {
+      sync();
+
+    };
+    const interval = window.setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('pageshow', tick);
+    return () => { window.clearInterval(interval); document.removeEventListener('visibilitychange', tick); window.removeEventListener('pageshow', tick); };
+  }, [state, track.completion_bell_enabled]);
+
+  useEffect(() => {
+    if (state !== 'complete' || !track.timer_enabled || sounded.current) return;
+    sounded.current = true;
+    if (track.completion_bell_enabled && bell.current) {
+      bell.current.currentTime = 0;
+      void bell.current.play().catch(() => setBellNotice('Session complete. Your device could not play the bell.'));
+    }
+  }, [state, track.timer_enabled, track.completion_bell_enabled]);
+
+  const stop = () => { clock.current.stop(); bell.current?.pause(); sync(); };
+  return <section className="meditation-library-content" style={{ background: '#251b16', color: '#f5eedf', padding: '1.5rem', borderRadius: 20 }}>
+    <button type="button" className="meditation-text-link" onClick={() => { stop(); onBack(); }}>Back to tracks</button>
+    <h1>{track.title}</h1><p>{track.description}</p>
+    {state === 'complete' ? <h2 role="status">Session Complete</h2> : <>
+      <h2>{track.guidance_title}</h2><Guidance script={track.guidance_script ?? ''} />
+      <p>Suggested duration: {track.suggested_duration_minutes ?? 10} minutes</p>
+      {track.timer_enabled && <>
+        {['idle', 'stopped'].includes(state) && <label>Timer duration <select aria-label="Timer duration" value={minutes} onChange={e => setMinutes(Number(e.target.value))}>{options.map(n => <option key={n} value={n}>{n} minutes</option>)}</select></label>}
+        {['running', 'paused'].includes(state) && <><p role="timer">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</p><button className="meditation-filter-pill" onClick={() => { state === 'running' ? clock.current.pause() : clock.current.resume(); sync(); }}>{state === 'running' ? 'Pause' : 'Resume'}</button><button className="meditation-filter-pill" onClick={stop}>Stop</button></>}
+      </>}
+      {['idle', 'stopped'].includes(state) && !reading && <button className="meditation-filter-pill" disabled={track.timer_enabled && !options.length} onClick={() => {
+        if (track.timer_enabled) { sounded.current = false; clock.current.start(minutes); sync(); }
+        else setReading(true);
+      }}>Read &amp; Meditate</button>}
+      {!track.timer_enabled && reading && <button className="meditation-filter-pill" onClick={() => setState('complete')}>Finish meditation</button>}
+    </>}
+    {bellNotice && <p role="status">{bellNotice}</p>}
+  </section>;
+}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FestivalFull } from '../types';
 import {
   fetchFestivalList,
@@ -19,17 +19,22 @@ export const FestivalsView: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [editingFestival, setEditingFestival] = useState<FestivalFull | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<FestivalListItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const deletingRef = useRef(false);
 
-  const loadFestivals = async () => {
+  const loadFestivals = async (showLoading = true) => {
     try {
-      setIsLoading(true); setLoadError(null);
+      if (showLoading) setIsLoading(true);
+      setLoadError(null);
       const { data } = await fetchFestivalList({ page: 1, limit: 50 });
       setFestivals(data);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Festivals could not be loaded.');
     } finally {
-      setIsLoading(false);
+      if (showLoading) setIsLoading(false);
     }
   };
 
@@ -53,13 +58,23 @@ export const FestivalsView: React.FC = () => {
   };
 
   const handleConfirmDelete = async () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || deletingRef.current) return;
+    const target = deleteTarget;
+    deletingRef.current = true;
     try {
-      await deleteFestival(deleteTarget);
+      setIsDeleting(true);
+      setDeleteError(null);
+      setSuccessMessage(null);
+      await deleteFestival(target.id);
+      setFestivals(previous => previous.filter(festival => festival.id !== target.id));
       setDeleteTarget(null);
-      loadFestivals();
+      setSuccessMessage(`Festival "${target.name}" was deleted.`);
+      void loadFestivals(false);
     } catch (err) {
-      alert('Failed to delete: ' + (err instanceof Error ? err.message : 'Unknown error'));
+      setDeleteError(err instanceof Error ? err.message : 'Festival could not be deleted.');
+    } finally {
+      deletingRef.current = false;
+      setIsDeleting(false);
     }
   };
 
@@ -165,6 +180,7 @@ export const FestivalsView: React.FC = () => {
       </div>
 
       {loadError && <p role="alert" className="text-rose-300">{loadError} <button onClick={loadFestivals}>Retry</button></p>}
+      {successMessage && <p role="status" className="text-emerald-300">{successMessage}</p>}
       <DataTable
         title="Festivals"
         description="Manage all festivals in the system"
@@ -202,26 +218,33 @@ export const FestivalsView: React.FC = () => {
         addLabel="Add Festival"
         onEdit={handleEdit}
         onDuplicate={handleDuplicate}
-        onDelete={(item) => setDeleteTarget(item.id)}
+        onDelete={(item) => { setDeleteError(null); setDeleteTarget(item); }}
 
       />
 
       {wizardOpen && <FestivalWizard
         isOpen={wizardOpen}
         onClose={() => { setWizardOpen(false); setEditingFestival(null); }}
-        onSuccess={loadFestivals}
+        onSuccess={async (message) => {
+          await loadFestivals(false);
+          if (message) setSuccessMessage(message);
+        }}
         editingFestival={editingFestival}
       />}
 
       <ConfirmModal
         isOpen={!!deleteTarget}
-        title="Archive Festival"
-        message="Archive this festival? It will be hidden from the customer catalogue. Its history and media will be retained."
-        confirmText="Archive Festival"
+        title="Delete Festival"
+        message={deleteTarget
+          ? `Permanently delete "${deleteTarget.name}"? Its occurrences, content, media records, and settings will also be removed. Files stored in Cloudflare R2 will not be deleted.`
+          : ''}
+        confirmText="Delete Festival"
         cancelText="Cancel"
         isHazard
+        isLoading={isDeleting}
+        error={deleteError}
         onConfirm={handleConfirmDelete}
-        onCancel={() => setDeleteTarget(null)}
+        onCancel={() => { if (!isDeleting) { setDeleteTarget(null); setDeleteError(null); } }}
       />
     </div>
   );

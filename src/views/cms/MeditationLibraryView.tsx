@@ -1,3 +1,7 @@
+import { MeditationExperienceFields } from './MeditationExperienceFields';
+import { MeditationPhaseLanguages } from './MeditationPhaseLanguages';
+import { defaultExperience, contentStatus, validateMeditationRecord } from '../../services/meditationExperience';
+import type { MeditationChant, MeditationContentStatus } from '../../services/meditationLibraryService';
 import React, { useEffect, useState } from 'react';
 import {
   meditationLibraryService,
@@ -35,6 +39,8 @@ function defaultPractice(): PracticeDraft {
   return {
     name: '',
     slug: '',
+    status: 'draft',
+    experience_config: { ...defaultExperience },
     subtitle: '',
     description: '',
     instructions: '',
@@ -55,6 +61,19 @@ function defaultPractice(): PracticeDraft {
 }
 
 export const MeditationLibraryView: React.FC = () => {
+  const [canWrite, setCanWrite] = useState(false);
+  const [allAudio, setAllAudio] = useState<MeditationAudioAsset[]>([]);
+  const [chants, setChants] = useState<MeditationChant[]>([]);
+  const [preview, setPreview] = useState(false);
+  const [slugEdited, setSlugEdited] = useState(false);
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  const [difficultyFilter, setDifficultyFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [sort, setSort] = useState('order');
+  const [page, setPage] = useState(1);
+  const [draggedPhase, setDraggedPhase] = useState<string | null>(null);
   const [section, setSection] = useState<Section>('practices');
   const [practices, setPractices] = useState<MeditationPractice[]>([]);
   const [categories, setCategories] = useState<MeditationCategory[]>([]);
@@ -67,6 +86,9 @@ export const MeditationLibraryView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [audioType, setAudioType] = useState('guided');
+  const [audioDraft, setAudioDraft] = useState<MeditationAudioAsset | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -104,6 +126,10 @@ export const MeditationLibraryView: React.FC = () => {
           meditationLibraryService.getAnalytics(analyticsDays),
           meditationLibraryService.listRecentSessions(analyticsDays),
         ]);
+      const [permissions, audioRows, chantRows] = await Promise.all([
+        meditationLibraryService.permissions(), meditationLibraryService.listAllAudio(), meditationLibraryService.listChants(),
+      ]);
+      setCanWrite(permissions.can_write); setAllAudio(audioRows); setChants(chantRows);
       setPractices(practiceRows);
       setCategories(categoryRows);
       setStages(stageRows);
@@ -124,6 +150,9 @@ export const MeditationLibraryView: React.FC = () => {
     setDraft(current => ({ ...current, [key]: value }));
 
   const openCreate = () => {
+    setSlugEdited(false);
+    setPreview(false);
+    setAudioDraft(null);
     setDraft(defaultPractice());
     setDurationText(DURATION_PRESETS.join(', '));
     setTranslations([]);
@@ -135,7 +164,9 @@ export const MeditationLibraryView: React.FC = () => {
     setError('');
   };
 
-  const openEdit = async (practice: MeditationPractice) => {
+  const openEdit = async (practice: MeditationPractice, previewOnly = false) => {
+    setPreview(previewOnly);
+    setAudioDraft(null);
     setError('');
     try {
       const [translationRows, phaseRows, audioRows] = await Promise.all([
@@ -144,7 +175,7 @@ export const MeditationLibraryView: React.FC = () => {
         meditationLibraryService.listAudioAssets(practice.id),
       ]);
       setDraft({ ...practice });
-      setDurationText(practice.available_durations_seconds.join(', '));
+      setDurationText((practice.available_durations_seconds ?? [practice.default_duration_seconds]).join(', '));
       setTranslations(translationRows);
       setPhases(phaseRows);
       setAudioAssets(audioRows);
@@ -170,6 +201,7 @@ export const MeditationLibraryView: React.FC = () => {
     setSaving(true);
     setError('');
     try {
+      validateMeditationRecord('practices', { ...draft, available_durations_seconds: durations });
       const saved = await meditationLibraryService.savePractice({
         ...draft,
         name: draft.name.trim(),
@@ -243,11 +275,12 @@ export const MeditationLibraryView: React.FC = () => {
     setUploading(true);
     setError('');
     try {
-      const uploaded = await sadhanaMediaService.upload(file, 'audio', () => undefined);
+      setUploadProgress(0);
+      const uploaded = await sadhanaMediaService.upload(file, 'audio', setUploadProgress);
       const asset = await meditationLibraryService.saveAudioAsset({
         practice_id: draft.id,
         language_code: 'en',
-        audio_type: 'guided',
+        audio_type: audioType,
         title: file.name,
         storage_provider: 'cloudflare_r2',
         storage_key: uploaded.object_key,
@@ -260,6 +293,7 @@ export const MeditationLibraryView: React.FC = () => {
         is_active: false,
       });
       setAudioAssets(current => [...current, asset]);
+      setAllAudio(current => [...current, asset]);
       setNotice('Audio uploaded to Cloudflare R2 and saved as inactive until reviewed.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Audio upload failed.');
@@ -272,7 +306,8 @@ export const MeditationLibraryView: React.FC = () => {
     setUploading(true);
     setError('');
     try {
-      const uploaded = await sadhanaMediaService.upload(file, 'image', () => undefined);
+      setUploadProgress(0);
+      const uploaded = await sadhanaMediaService.upload(file, 'image', setUploadProgress);
       setPracticeField('cover_image_url', uploaded.media_url);
       setNotice('Cover image uploaded to Cloudflare R2.');
     } catch (cause) {
@@ -391,6 +426,7 @@ export const MeditationLibraryView: React.FC = () => {
     try {
       const saved = await meditationLibraryService.setAudioActive(asset.id, !asset.is_active);
       setAudioAssets(current => current.map(item => item.id === saved.id ? saved : item));
+      setAllAudio(current => current.map(item => item.id === saved.id ? saved : item));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Audio status could not be updated.');
     }
@@ -414,12 +450,34 @@ export const MeditationLibraryView: React.FC = () => {
     }
   };
 
+  const filtered = practices.filter(row => row.name.toLowerCase().includes(search.toLowerCase()) &&
+    (!categoryFilter || row.category_id === categoryFilter) && (!typeFilter || row.meditation_type === typeFilter) &&
+    (!difficultyFilter || row.difficulty === difficultyFilter) && (!statusFilter || contentStatus(row) === statusFilter))
+    .sort((a, b) => sort === 'newest' ? (b.created_at ?? '').localeCompare(a.created_at ?? '') : a.display_order - b.display_order);
+  const pages = Math.max(1, Math.ceil(filtered.length / 12));
+  const currentPage = Math.min(page, pages);
+  const reorder = async (from: string, to: string) => {
+    if (saving || !draft.id || !canWrite || from === to) return;
+    const ordered = [...phases]; const source = ordered.findIndex(row => row.id === from); const target = ordered.findIndex(row => row.id === to);
+    if (source < 0 || target < 0) return;
+    ordered.splice(target, 0, ordered.splice(source, 1)[0]); setSaving(true); setError('');
+    try { await meditationLibraryService.reorderPhases(draft.id, ordered.map(row => row.id)); setPhases(ordered.map((row, index) => ({ ...row, display_order: index }))); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Reorder failed.'); }
+    finally { setSaving(false); }
+  };
+  const changeStatus = async (practice: MeditationPractice, status: MeditationContentStatus) => {
+    if (!window.confirm(`${status === 'archived' ? 'Archive' : status === 'published' ? 'Publish' : 'Deactivate'} ${practice.name}?`)) return;
+    setError(''); setSaving(true);
+    try { const saved = await meditationLibraryService.setStatus(practice.id, status); setPractices(current => current.map(row => row.id === saved.id ? saved : row)); setNotice(`Meditation ${status}.`); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Status could not be changed.'); }
+    finally { setSaving(false); }
+  };
   return (
     <div className="space-y-6 p-4 pb-28 md:p-8">
       <header>
         <h1 className="font-serif-headline text-2xl font-bold text-[#f2ca50]">Meditation Library</h1>
         <p className="mt-1 text-sm text-[#d0c5af]/70">
-          Manage practices, translations, audio, journeys, recommendations and customer sessions.
+          Manage meditation experiences, sessions, chapters and audio content.
         </p>
       </header>
 
@@ -429,6 +487,11 @@ export const MeditationLibraryView: React.FC = () => {
       </div>}
       {notice && <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 text-sm text-emerald-200">{notice}</div>}
 
+      {!loading && !error && <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">{[
+        ['Total Meditations', practices.length], ['Published Meditations', practices.filter(row => contentStatus(row) === 'published').length],
+        ['Draft Meditations', practices.filter(row => contentStatus(row) === 'draft').length], ['Inactive Meditations', practices.filter(row => contentStatus(row) === 'inactive').length],
+        ['Total Categories', categories.length], ['Total Audio Assets', allAudio.length],
+      ].map(([label, count]) => <div key={label} className="rounded-xl border border-white/10 bg-[#19202e] p-4"><p className="text-xs text-[#d0c5af]/70">{label}</p><strong className="text-xl text-[#f2ca50]">{count}</strong></div>)}</div>}
       <nav className="flex flex-wrap gap-2" aria-label="Meditation management sections">
         {(['practices', 'categories', 'stages', 'recommendations', 'tracking'] as Section[]).map(item => (
           <button key={item} onClick={() => setSection(item)}
@@ -444,10 +507,18 @@ export const MeditationLibraryView: React.FC = () => {
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-[#d0c5af]/70">{practices.length} meditation practices</p>
-                <button onClick={openCreate} className="rounded-lg bg-[#f2ca50] px-4 py-2 text-sm font-bold text-[#3c2f00]">Add meditation</button>
+                <button disabled={!canWrite} onClick={openCreate} className="rounded-lg bg-[#f2ca50] px-4 py-2 text-sm font-bold text-[#3c2f00]">Add meditation</button>
+              </div>
+              <div className="grid gap-2 md:grid-cols-3">
+                <input aria-label="Search meditation names" placeholder="Search meditations" className={inputClass} value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} />
+                <select aria-label="Filter category" className={inputClass} value={categoryFilter} onChange={event => { setCategoryFilter(event.target.value); setPage(1); }}><option value="">All categories</option>{categories.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select>
+                <select aria-label="Filter type" className={inputClass} value={typeFilter} onChange={event => { setTypeFilter(event.target.value); setPage(1); }}><option value="">All types</option>{['guided','silent','breathing','mantra','visualization','mindfulness','relaxation','other'].map(value => <option key={value}>{value}</option>)}</select>
+                <select aria-label="Filter difficulty" className={inputClass} value={difficultyFilter} onChange={event => { setDifficultyFilter(event.target.value); setPage(1); }}><option value="">All difficulties</option>{['beginner','intermediate','advanced'].map(value => <option key={value}>{value}</option>)}</select>
+                <select aria-label="Filter publication status" className={inputClass} value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setPage(1); }}><option value="">All statuses</option>{['draft','published','inactive','archived'].map(value => <option key={value}>{value}</option>)}</select>
+                <select aria-label="Sort meditations" className={inputClass} value={sort} onChange={event => setSort(event.target.value)}><option value="order">Display order</option><option value="newest">Newest</option></select>
               </div>
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {practices.map(practice => (
+                {filtered.slice((currentPage - 1) * 12, currentPage * 12).map(practice => (
                   <article key={practice.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#19202e]">
                     {practice.cover_image_url && <img src={practice.cover_image_url} alt="" className="h-36 w-full object-cover" />}
                     <div className="space-y-3 p-4">
@@ -459,26 +530,32 @@ export const MeditationLibraryView: React.FC = () => {
                           </p>
                         </div>
                         <span className={`rounded-full px-2 py-1 text-[10px] ${practice.is_active ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-200'}`}>
-                          {practice.is_active ? 'Published' : 'Draft / inactive'}
+                          {contentStatus(practice)}
                         </span>
                       </div>
+                      <p className="text-xs text-[#d0c5af]/70">
+                            {categories.find(row => row.id === practice.category_id)?.name ?? 'Uncategorized'} · {practice.difficulty} · {allAudio.filter(row => row.practice_id === practice.id && row.is_active).length} active audio assets</p>
+                      <p className="text-xs text-[#d0c5af]/70">Updated: {practice.updated_at ? new Date(practice.updated_at).toLocaleDateString() : 'Unavailable'}</p>
                       <p className="line-clamp-2 text-xs text-[#d0c5af]/70">{practice.description}</p>
                       <div className="flex flex-wrap gap-2">
-                        <button onClick={() => void openEdit(practice)} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">Manage</button>
-                        <button onClick={() => void changePracticeActive(practice)} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">
-                          {practice.is_active ? 'Unpublish' : 'Publish'}
+                        <button disabled={!canWrite} onClick={() => void openEdit(practice)} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">Manage</button>
+                        <button disabled={!canWrite || saving} onClick={() => void changeStatus(practice, practice.is_active ? 'inactive' : 'published')} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">
+                          {practice.is_active ? 'Deactivate' : 'Publish'}
                         </button>
+                        <button onClick={() => void openEdit(practice, true)} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">Preview</button>
+                        <button disabled={!canWrite || saving || contentStatus(practice) === 'archived'} onClick={() => void changeStatus(practice, 'archived')} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">Archive</button>
                       </div>
                     </div>
                   </article>
                 ))}
-                {practices.length === 0 && <p className="rounded-xl border border-white/10 p-6 text-sm text-[#d0c5af]/70">No meditation practices have been created yet.</p>}
+                {filtered.length === 0 && <p className="rounded-xl border border-white/10 p-6 text-sm text-[#d0c5af]/70">No meditations match these filters.</p>}
               </div>
+              <div className="flex items-center justify-between text-sm"><button disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Previous</button><span>Page {currentPage} of {pages}</span><button disabled={currentPage >= pages} onClick={() => setPage(currentPage + 1)}>Next</button></div>
             </section>
           )}
 
           {section === 'categories' && (
-            <section className="space-y-4">
+            <fieldset disabled={!canWrite}><section className="space-y-4">
               <div className="flex justify-end">
                 <button onClick={() => setCategoryDraft({ is_active: false, display_order: categories.length })}
                   className="rounded-lg bg-[#f2ca50] px-4 py-2 text-sm font-bold text-[#3c2f00]">Add category</button>
@@ -506,11 +583,11 @@ export const MeditationLibraryView: React.FC = () => {
                 ))}
                 {categories.length === 0 && <p className="rounded-xl border border-white/10 p-6 text-sm text-[#d0c5af]/70">No categories have been created.</p>}
               </div>
-            </section>
+            </section></fieldset>
           )}
 
           {section === 'stages' && (
-            <section className="space-y-4">
+            <fieldset disabled={!canWrite}><section className="space-y-4">
               <div className="flex justify-end">
                 <button onClick={() => setStageDraft({
                   category_id: categories[0]?.id ?? '',
@@ -560,7 +637,7 @@ export const MeditationLibraryView: React.FC = () => {
                     <select required className={`${inputClass} mt-1`} value={assignmentDraft.stage_id}
                       onChange={event => setAssignmentDraft(current => ({ ...current, stage_id: event.target.value }))}>
                       <option value="">Choose stage</option>
-                      {stages.map(stage => <option key={stage.id} value={stage.id}>{stage.stage_number}. {stage.name}</option>)}
+                      {stages.filter(stage => stage.category_id === draft.category_id).map(stage => <option key={stage.id} value={stage.id}>{stage.stage_number}. {stage.name}</option>)}
                     </select>
                   </label>
                   <label className="text-xs text-[#d0c5af]">Meditation practice
@@ -580,11 +657,11 @@ export const MeditationLibraryView: React.FC = () => {
                     className="text-red-200">Remove</button>
                 </div>
               ))}
-            </section>
+            </section></fieldset>
           )}
 
           {section === 'recommendations' && (
-            <section className="space-y-4">
+            <fieldset disabled={!canWrite}><section className="space-y-4">
               <form onSubmit={saveRecommendation} className="grid max-w-3xl gap-4 rounded-2xl border border-white/10 bg-[#19202e] p-5 md:grid-cols-2">
                 <label className="text-xs text-[#d0c5af]">Practice
                   <select required className={`${inputClass} mt-1`} value={recommendationDraft.practice_id ?? ''}
@@ -624,7 +701,7 @@ export const MeditationLibraryView: React.FC = () => {
                   </article>
                 ))}
               </div>
-            </section>
+            </section></fieldset>
           )}
 
           {section === 'tracking' && (
@@ -686,17 +763,36 @@ export const MeditationLibraryView: React.FC = () => {
           <section className="mx-auto my-6 max-w-5xl space-y-5 rounded-2xl border border-white/10 bg-[#19202e] p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-serif-headline text-xl font-bold text-[#f2ca50]">{draft.id ? 'Manage meditation' : 'Create meditation'}</h2>
-              <button onClick={() => setEditorOpen(false)} aria-label="Close meditation editor" className="rounded-lg border border-white/10 px-3 py-1.5 text-sm">Close</button>
+              <button disabled={uploading || saving} onClick={() => { if (preview || window.confirm('Close the editor? Unsaved changes will be lost.')) setEditorOpen(false); }} aria-label="Close meditation editor" className="rounded-lg border border-white/10 px-3 py-1.5 text-sm">Close</button>
             </div>
-            <form onSubmit={savePractice} className="grid gap-4 md:grid-cols-2">
+            {error && <p role="alert" className="text-red-300">{error}</p>}
+            {notice && <p role="status" className="text-emerald-300">{notice}</p>}
+            {uploading && <progress aria-label="Upload progress" className="w-full" max={100} value={uploadProgress} />}
+            <button type="button" onClick={() => setPreview(!preview)} className="rounded-lg border border-white/10 px-3 py-2">{preview ? 'Back to editor' : 'Preview current content'}</button>
+            {preview && <div className="space-y-4">
+              {draft.cover_image_url && <img src={draft.cover_image_url} alt="Meditation cover" className="max-h-64 w-full rounded-xl object-cover" />}
+              {draft.thumbnail_url && <img src={draft.thumbnail_url} alt="Thumbnail" className="h-20 rounded" />}
+              <h2 className="text-xl text-[#f2ca50]">{draft.name}</h2><p>{draft.subtitle}</p><p>{draft.meditation_type} · {draft.default_duration_seconds} seconds · {contentStatus(draft)}</p>
+              <p className="whitespace-pre-wrap">{draft.description}</p><p className="whitespace-pre-wrap">{draft.instructions}</p>
+              <p>Timer: {draft.experience_config?.timer_enabled === false ? 'disabled' : 'enabled'}. Duration presets: {(draft.available_durations_seconds ?? []).join(', ')} seconds.</p>
+              <p>Bells: {(['start','interval','end'] as const).map(kind => `${kind}: ${draft.experience_config?.[`${kind}_bell`] ? 'enabled' : 'disabled'}`).join(' · ')}</p>
+              {translations.map(row => <details key={row.id}><summary>{row.language_code.toUpperCase()} ? {row.display_name}</summary><p>{row.description}</p><p className="whitespace-pre-wrap">{row.instructions}</p></details>)}
+              {phases.map(row => <article key={row.id} className="rounded-xl border border-white/10 p-3"><h3>{row.display_order + 1}. {row.phase_name} · {row.duration_seconds}s</h3><p className="whitespace-pre-wrap">{row.instructions}</p>{audioAssets.find(asset => asset.id === row.audio_asset_id)?.public_url && <audio controls src={audioAssets.find(asset => asset.id === row.audio_asset_id)!.public_url!} />}<MeditationPhaseLanguages phaseId={row.id} readOnly /></article>)}
+              {audioAssets.map(row => <div key={row.id}><p>{row.title} · {row.audio_type} · {row.is_active ? 'published' : 'inactive'}</p>{row.public_url && <audio controls preload="none" src={row.public_url} />}</div>)}
+              <fieldset disabled><MeditationExperienceFields draft={draft} change={() => undefined} audio={allAudio} chants={chants} /></fieldset>
+              <p className="text-xs">Preview only. No customer session is created.</p>
+            </div>}
+            <div hidden={preview}>
+            <fieldset disabled={!canWrite || saving || uploading} className="contents">
+            <form onSubmit={savePractice} className="grid gap-4 md:grid-cols-2"><h3 className="md:col-span-2 font-semibold text-[#f2ca50]">Basic information and media</h3>
               <label><span className={labelClass}>Name</span><input required className={inputClass} value={draft.name ?? ''} onChange={event => {
                 const name = event.target.value;
-                setDraft(current => ({ ...current, name, ...(!current.id ? { slug: slugify(name) } : {}) }));
+                setDraft(current => ({ ...current, name, ...(!current.id && !slugEdited ? { slug: slugify(name) } : {}) }));
               }} /></label>
-              <label><span className={labelClass}>Slug</span><input required className={inputClass} value={draft.slug ?? ''} onChange={event => setPracticeField('slug', event.target.value)} /></label>
+              <label><span className={labelClass}>Slug</span><input required className={inputClass} value={draft.slug ?? ''} onChange={event => { setSlugEdited(true); setPracticeField('slug', event.target.value); }} /></label>
               <label><span className={labelClass}>Subtitle</span><input className={inputClass} value={draft.subtitle ?? ''} onChange={event => setPracticeField('subtitle', event.target.value)} /></label>
               <label><span className={labelClass}>Meditation type</span>
-                <select className={inputClass} value={draft.meditation_type ?? 'guided'} onChange={event => setPracticeField('meditation_type', event.target.value)}>
+                <select className={inputClass} value={draft.meditation_type ?? 'guided'} onChange={event => setDraft(current => ({ ...current, meditation_type: event.target.value, ...(event.target.value === 'silent' ? { requires_audio: false, allow_silent_mode: true, experience_config: { ...defaultExperience, ...current.experience_config, mode: 'non_audio' as const, completion_rule: 'timer_elapsed' as const, timer_enabled: true } } : {}) }))}>
                   {['guided', 'silent', 'breathing', 'mantra', 'visualization', 'mindfulness', 'relaxation', 'other'].map(value => <option key={value} value={value}>{value}</option>)}
                 </select>
               </label>
@@ -706,13 +802,13 @@ export const MeditationLibraryView: React.FC = () => {
                 </select>
               </label>
               <label><span className={labelClass}>Category</span>
-                <select className={inputClass} value={draft.category_id ?? ''} onChange={event => setPracticeField('category_id', event.target.value || null)}>
+                <select className={inputClass} value={draft.category_id ?? ''} onChange={event => setDraft(current => ({ ...current, category_id: event.target.value || null, stage_id: null }))}>
                   <option value="">No category</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
                 </select>
               </label>
               <label><span className={labelClass}>Journey stage (optional)</span>
                 <select className={inputClass} value={draft.stage_id ?? ''} onChange={event => setPracticeField('stage_id', event.target.value || null)}>
-                  <option value="">No stage</option>{stages.map(stage => <option key={stage.id} value={stage.id}>{stage.stage_number}. {stage.name}</option>)}
+                  <option value="">No stage</option>{stages.filter(stage => stage.category_id === draft.category_id).map(stage => <option key={stage.id} value={stage.id}>{stage.stage_number}. {stage.name}</option>)}
                 </select>
               </label>
               <label><span className={labelClass}>Default duration (seconds)</span>
@@ -722,6 +818,7 @@ export const MeditationLibraryView: React.FC = () => {
               <label className="md:col-span-2"><span className={labelClass}>Available durations in seconds (comma separated)</span>
                 <input required className={inputClass} value={durationText} onChange={event => setDurationText(event.target.value)} placeholder="180, 300, 600, 900" />
               </label>
+              <label className="md:col-span-2"><span className={labelClass}>Short description</span><textarea maxLength={1000} className={inputClass} value={draft.short_description ?? ''} onChange={event => setPracticeField('short_description', event.target.value)} /></label>
               <label className="md:col-span-2"><span className={labelClass}>Description</span>
                 <textarea rows={3} className={inputClass} value={draft.description ?? ''} onChange={event => setPracticeField('description', event.target.value)} />
               </label>
@@ -738,9 +835,18 @@ export const MeditationLibraryView: React.FC = () => {
               </label>
               <div>
                 <label><span className={labelClass}>Cover image URL</span><input type="url" className={inputClass} value={draft.cover_image_url ?? ''} onChange={event => setPracticeField('cover_image_url', event.target.value || null)} /></label>
+                {draft.cover_image_url && <><img src={draft.cover_image_url} alt="Cover preview" className="my-2 h-24 rounded" /><button type="button" onClick={() => setPracticeField('cover_image_url', null)}>Remove cover</button></>}
                 <label className="mt-2 block text-[11px] text-[#d0c5af]/70">{uploading ? 'Uploading…' : 'Or upload a cover image to Cloudflare R2'}
                   <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} className="mt-1 block w-full"
                     onChange={event => { const file = event.target.files?.[0]; if (file) void uploadCover(file); event.currentTarget.value = ''; }} />
+                </label>
+              </div>
+              <div>
+                <label><span className={labelClass}>Thumbnail URL</span><input type="url" className={inputClass} value={draft.thumbnail_url ?? ''} onChange={event => setPracticeField('thumbnail_url', event.target.value || null)} /></label>
+                {draft.thumbnail_url && <img src={draft.thumbnail_url} alt="Thumbnail preview" className="my-2 h-16 rounded" />}
+                <label className="mt-2 block text-[11px] text-[#d0c5af]/70">{uploading ? 'Uploading…' : 'Or upload a thumbnail to Cloudflare R2'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} className="mt-1 block w-full"
+                    onChange={async event => { const file = event.target.files?.[0]; event.currentTarget.value = ''; if (!file) return; setUploading(true); setError(''); try { const uploaded = await sadhanaMediaService.upload(file, 'image', setUploadProgress); setPracticeField('thumbnail_url', uploaded.media_url); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Thumbnail upload failed.'); } finally { setUploading(false); } }} />
                 </label>
               </div>
               <label><span className={labelClass}>Display order</span><input type="number" min={0} className={inputClass} value={draft.display_order ?? 0} onChange={event => setPracticeField('display_order', Number(event.target.value))} /></label>
@@ -751,15 +857,21 @@ export const MeditationLibraryView: React.FC = () => {
                   ['has_bell', 'Start/end bell'],
                   ['allow_silent_mode', 'Allow silent mode'],
                   ['is_featured', 'Featured'],
-                  ['is_active', 'Published / active'],
+
                 ] as const).map(([field, label]) => (
                   <label key={field} className="flex items-center gap-2 text-xs text-[#d0c5af]">
                     <input type="checkbox" checked={Boolean(draft[field])} onChange={event => setPracticeField(field, event.target.checked)} />{label}
                   </label>
                 ))}
               </div>
+              <MeditationExperienceFields draft={draft} change={value => setDraft(current => ({ ...current, ...value }))} audio={allAudio} chants={chants} />
+              <label className="md:col-span-2">Player background image
+                {draft.player_background_url && <img src={draft.player_background_url} alt="Player background" className="my-2 h-24 rounded" />}
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={async event => { const file = event.target.files?.[0]; event.currentTarget.value=''; if (!file) return; setUploading(true); setError(''); try { const uploaded = await sadhanaMediaService.upload(file, 'image', setUploadProgress); setPracticeField('player_background_url', uploaded.media_url); } catch(cause) { setError(cause instanceof Error ? cause.message : 'Upload failed.'); } finally { setUploading(false); } }} />
+                {draft.player_background_url && <button type="button" onClick={() => setPracticeField('player_background_url', null)}>Remove background</button>}
+              </label>
               <div className="flex justify-end gap-2 md:col-span-2">
-                <button type="button" onClick={() => setEditorOpen(false)} className="rounded-lg border border-white/10 px-4 py-2 text-sm">Close</button>
+                <button disabled={saving || uploading} type="button" onClick={() => { if (window.confirm('Close without saving?')) setEditorOpen(false); }} className="rounded-lg border border-white/10 px-4 py-2 text-sm">Close</button>
                 <button disabled={saving} className="rounded-lg bg-[#f2ca50] px-5 py-2 text-sm font-bold text-[#3c2f00]">{saving ? 'Saving…' : 'Save practice'}</button>
               </div>
             </form>
@@ -767,7 +879,7 @@ export const MeditationLibraryView: React.FC = () => {
             {draft.id && <div className="grid gap-5 border-t border-white/10 pt-5 lg:grid-cols-2">
               <section className="space-y-3">
                 <h3 className="font-semibold text-[#f2ca50]">Translations</h3>
-                <div className="flex flex-wrap gap-2">{translations.map(item => (
+                <p className="text-xs">{LANGUAGES.map(code => `${code.toUpperCase()}: ${translations.some(row => row.language_code === code && row.display_name && row.instructions) ? 'complete' : 'missing or partial'}`).join(' · ')}</p><div className="flex flex-wrap gap-2">{translations.map(item => (
                   <button key={item.id} onClick={() => setTranslationDraft({ ...item })}
                     className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">{item.language_code.toUpperCase()} · {item.display_name}</button>
                 ))}</div>
@@ -806,7 +918,11 @@ export const MeditationLibraryView: React.FC = () => {
 
               <section className="space-y-3">
                 <h3 className="font-semibold text-[#f2ca50]">Audio assets (Cloudflare R2)</h3>
-                <label className="block text-[11px] text-[#d0c5af]/70">{uploading ? 'Uploading…' : 'Upload guided audio'}
+                <label><span className={labelClass}>Audio type</span><select className={inputClass} value={audioType} disabled={uploading} onChange={event => setAudioType(event.target.value)}>
+                  {['guided', 'ambient', 'background', 'bell', 'instruction', 'preview', 'mantra', 'pronunciation', 'breathing_instruction', 'other'].map(type => <option key={type}>{type}</option>)}
+                </select></label>
+                {uploading && <progress aria-label="Media upload progress" max={100} value={uploadProgress} className="w-full" />}
+                <label className="block text-[11px] text-[#d0c5af]/70">{uploading ? 'Uploading…' : `Upload ${audioType} audio`}
                   <input type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm" disabled={uploading}
                     className="mt-1 block w-full" onChange={event => {
                       const file = event.target.files?.[0];
@@ -819,20 +935,65 @@ export const MeditationLibraryView: React.FC = () => {
                     {asset.public_url
                       ? <a href={asset.public_url} target="_blank" rel="noreferrer" className="truncate underline">{asset.title} · {asset.language_code ?? 'no language'}</a>
                       : <span className="truncate">{asset.title} · R2 object unavailable</span>}
+                    <button onClick={() => setAudioDraft({ ...asset })}>Edit</button>
                     <button onClick={() => void changeAudioActive(asset)} className="shrink-0">
                       {asset.is_active ? 'Unpublish' : 'Publish'}
                     </button>
                   </li>)}
                   {audioAssets.length === 0 && <li className="text-[#d0c5af]/60">No audio assets yet.</li>}
                 </ul>
+                {audioDraft && <form className="space-y-3" onSubmit={async event => {
+                  event.preventDefault(); setSaving(true); setError('');
+                  try {
+                    const saved = await meditationLibraryService.saveAudioAsset({
+                      id: audioDraft.id, practice_id: audioDraft.practice_id, storage_key: audioDraft.storage_key,
+                      title: audioDraft.title, audio_type: audioDraft.audio_type, language_code: audioDraft.language_code,
+                      duration_seconds: audioDraft.duration_seconds, display_order: audioDraft.display_order,
+                      is_default: audioDraft.is_default,
+                    });
+                    setAudioAssets(current => current.map(item => item.id === saved.id ? saved : item));
+                    setAllAudio(current => current.map(item => item.id === saved.id ? saved : item));
+                    setAudioDraft(null);
+                  } catch (cause) { setError(cause instanceof Error ? cause.message : 'Audio could not be saved.'); }
+                  finally { setSaving(false); }
+                }}>
+                  <label><span className={labelClass}>Title</span><input className={inputClass} value={audioDraft.title ?? ''} onChange={event => setAudioDraft({ ...audioDraft, title: event.target.value })} /></label>
+                  <label><span className={labelClass}>Audio type</span><select className={inputClass} value={audioDraft.audio_type} onChange={event => setAudioDraft({ ...audioDraft, audio_type: event.target.value })}>
+                    {['guided', 'ambient', 'background', 'bell', 'instruction', 'preview', 'mantra', 'pronunciation', 'breathing_instruction', 'other'].map(type => <option key={type}>{type}</option>)}
+                  </select></label>
+                  <label><span className={labelClass}>Language</span><select className={inputClass} value={audioDraft.language_code ?? ''} onChange={event => setAudioDraft({ ...audioDraft, language_code: event.target.value as MeditationLanguage || null })}>
+                    <option value="">No language</option>{LANGUAGES.map(language => <option key={language}>{language}</option>)}
+                  </select></label>
+                  <label><span className={labelClass}>Duration (seconds)</span><input type="number" min={0} className={inputClass} value={audioDraft.duration_seconds ?? ''} onChange={event => setAudioDraft({ ...audioDraft, duration_seconds: event.target.value === '' ? null : Number(event.target.value) })} /></label>
+                  <label><span className={labelClass}>Display order</span><input required type="number" min={0} className={inputClass} value={audioDraft.display_order} onChange={event => setAudioDraft({ ...audioDraft, display_order: Number(event.target.value) })} /></label>
+                  <label><input type="checkbox" checked={audioDraft.is_default} onChange={event => setAudioDraft({ ...audioDraft, is_default: event.target.checked })} /> Default asset</label>
+                  <label className="block">Replace audio file<input type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm" disabled={uploading || saving} onChange={async event => {
+                    const file = event.target.files?.[0]; event.currentTarget.value=''; if (!file) return;
+                    setUploading(true); setError(''); setUploadProgress(0);
+                    try {
+                      const uploaded = await sadhanaMediaService.upload(file, 'audio', setUploadProgress);
+                      const saved = await meditationLibraryService.saveAudioAsset({ id: audioDraft.id, practice_id: audioDraft.practice_id, audio_type: audioDraft.audio_type,
+                        storage_key: uploaded.object_key, public_url: uploaded.media_url, file_size_bytes: file.size, mime_type: file.type });
+                      setAudioDraft(saved); setAudioAssets(current => current.map(row => row.id === saved.id ? saved : row));
+                      setAllAudio(current => current.map(row => row.id === saved.id ? saved : row));
+                      setNotice('Audio replaced. The previous R2 object is retained to protect other references.');
+                    } catch(cause) { setError(cause instanceof Error ? cause.message : 'Replacement failed. Existing audio is preserved.'); }
+                    finally { setUploading(false); }
+                  }} /></label>
+                  {audioDraft.public_url && <audio controls preload="none" src={audioDraft.public_url} />}
+                  <button disabled={saving} className={inputClass}>Save audio details</button>
+                  <button type="button" onClick={() => setAudioDraft(null)}>Cancel</button>
+                </form>}
               </section>
 
               <section className="space-y-3 lg:col-span-2">
-                <h3 className="font-semibold text-[#f2ca50]">Session phases</h3>
+                <h3 className="font-semibold text-[#f2ca50]">Chapters / session phases</h3><p className="text-xs">Drag chapters to reorder, or use Move up/down.</p>
                 {phases.map(phase => (
-                  <div key={phase.id} className="flex items-center justify-between rounded-lg bg-[#0c1321] px-3 py-2 text-xs">
+                  <div key={phase.id} draggable={!saving} onDragStart={() => setDraggedPhase(phase.id)} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); if (draggedPhase) void reorder(draggedPhase, phase.id); setDraggedPhase(null); }} className="rounded-lg bg-[#0c1321] px-3 py-2 text-xs">
+                    <button type="button" disabled={saving || phases.indexOf(phase) === 0} onClick={() => void reorder(phase.id, phases[phases.indexOf(phase)-1]?.id)}>Move up</button> <button type="button" disabled={saving || phases.indexOf(phase) === phases.length-1} onClick={() => void reorder(phase.id, phases[phases.indexOf(phase)+1]?.id)}>Move down</button>
                     <span>{phase.display_order + 1}. {phase.phase_name} · {phase.duration_seconds}s</span>
                     <div className="flex gap-3">
+                      <MeditationPhaseLanguages phaseId={phase.id} />
                       <button onClick={() => setPhaseDraft({ ...phase })}>Edit</button>
                       <button onClick={() => void deleteRecord('phases', phase.id, () =>
                         setPhases(current => current.filter(item => item.id !== phase.id)))} className="text-red-200">Delete</button>
@@ -840,7 +1001,7 @@ export const MeditationLibraryView: React.FC = () => {
                   </div>
                 ))}
                 <button onClick={() => setPhaseDraft({ phase_type: 'meditation', phase_name: '', instructions: '', duration_seconds: 60, display_order: phases.length })}
-                  className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">Add session phase</button>
+                  className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">Add Chapter</button>
                 {phaseDraft && <form onSubmit={savePhase} className="grid gap-2 rounded-xl bg-[#0c1321] p-3 md:grid-cols-2">
                   <input required aria-label="Phase name" className={inputClass} value={phaseDraft.phase_name ?? ''}
                     onChange={event => setPhaseDraft(current => current && ({ ...current, phase_name: event.target.value }))} placeholder="Phase name" />
@@ -852,6 +1013,12 @@ export const MeditationLibraryView: React.FC = () => {
                     value={phaseDraft.duration_seconds ?? 60} onChange={event => setPhaseDraft(current => current && ({ ...current, duration_seconds: Number(event.target.value) }))} />
                   <textarea aria-label="Phase instructions" rows={2} className={inputClass} value={phaseDraft.instructions ?? ''}
                     onChange={event => setPhaseDraft(current => current && ({ ...current, instructions: event.target.value }))} placeholder="Phase instructions" />
+                  <label><span className={labelClass}>Base script language</span><select className={inputClass} value={phaseDraft.language_code ?? ''} onChange={event => setPhaseDraft(current => current && ({ ...current, language_code: event.target.value as MeditationLanguage || null }))}><option value="">Language-neutral</option>{LANGUAGES.map(code => <option key={code}>{code}</option>)}</select></label>
+                  <label><span className={labelClass}>Ambient audio</span><select className={inputClass} value={phaseDraft.ambient_audio_asset_id ?? ''} onChange={event => setPhaseDraft(current => current && ({ ...current, ambient_audio_asset_id: event.target.value || null }))}><option value="">None</option>{audioAssets.filter(row => ['ambient','background'].includes(row.audio_type)).map(row => <option key={row.id} value={row.id}>{row.title}</option>)}</select></label>
+                  <label><span className={labelClass}>Associated audio</span><select className={inputClass} value={phaseDraft.audio_asset_id ?? ''} onChange={event => setPhaseDraft(current => current && ({ ...current, audio_asset_id: event.target.value || null }))}>
+                    <option value="">No audio</option>{audioAssets.map(asset => <option key={asset.id} value={asset.id}>{asset.title || asset.audio_type}</option>)}
+                  </select></label>
+                  <label><span className={labelClass}>Display order</span><input required type="number" min={0} className={inputClass} value={phaseDraft.display_order ?? 0} onChange={event => setPhaseDraft(current => current && ({ ...current, display_order: Number(event.target.value) }))} /></label>
                   <div className="flex gap-2 md:col-span-2">
                     <button disabled={saving} className="rounded-lg bg-[#f2ca50] px-3 py-1.5 text-xs font-bold text-[#3c2f00]">Save phase</button>
                     <button type="button" onClick={() => setPhaseDraft(null)} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">Cancel</button>
@@ -859,6 +1026,7 @@ export const MeditationLibraryView: React.FC = () => {
                 </form>}
               </section>
             </div>}
+            </fieldset></div>
           </section>
         </div>
       )}
@@ -880,6 +1048,13 @@ export const MeditationLibraryView: React.FC = () => {
                 ? setCategoryDraft(current => current && ({ ...current, description: event.target.value }))
                 : setStageDraft(current => current && ({ ...current, description: event.target.value }))} /></label>
             {categoryDraft ? <>
+              <label className="block">Upload circular category artwork<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={async event => {
+                const file=event.target.files?.[0]; event.currentTarget.value=''; if (!file) return;
+                setUploading(true); setError(''); try { const uploaded=await sadhanaMediaService.upload(file,'image',setUploadProgress); setCategoryDraft(current=>current && ({...current,icon_url:uploaded.media_url})); }
+                catch(cause) { setError(cause instanceof Error ? cause.message : 'Upload failed.'); } finally { setUploading(false); }
+              }} /></label>
+              {categoryDraft.icon_url && <img src={categoryDraft.icon_url} alt="Category artwork" className="h-20 w-20 rounded-full object-cover" />}
+              <label><span className={labelClass}>Icon image URL</span><input type="url" pattern="https://.*" className={inputClass} value={categoryDraft.icon_url ?? ''} onChange={event => setCategoryDraft(current => current && ({ ...current, icon_url: event.target.value || null }))} /></label>
               <label><span className={labelClass}>Display order</span><input type="number" min={0} className={inputClass} value={categoryDraft.display_order ?? 0}
                 onChange={event => setCategoryDraft(current => current && ({ ...current, display_order: Number(event.target.value) }))} /></label>
               <label className="flex items-center gap-2 text-xs text-[#d0c5af]"><input type="checkbox" checked={categoryDraft.is_active ?? false}
@@ -887,6 +1062,7 @@ export const MeditationLibraryView: React.FC = () => {
               <label><span className={labelClass}>Cover image URL</span><input type="url" className={inputClass} value={categoryDraft.cover_image_url ?? ''}
                 onChange={event => setCategoryDraft(current => current && ({ ...current, cover_image_url: event.target.value || null }))} /></label>
             </> : <>
+              <label><span className={labelClass}>Cover image URL</span><input type="url" pattern="https://.*" className={inputClass} value={stageDraft?.cover_image_url ?? ''} onChange={event => setStageDraft(current => current && ({ ...current, cover_image_url: event.target.value || null }))} /></label>
               <label><span className={labelClass}>Category</span><select required className={inputClass} value={stageDraft?.category_id ?? ''}
                 onChange={event => setStageDraft(current => current && ({ ...current, category_id: event.target.value }))}>
                 <option value="">Choose category</option>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
@@ -904,9 +1080,22 @@ export const MeditationLibraryView: React.FC = () => {
               <label className="flex items-center gap-2 text-xs text-[#d0c5af]"><input type="checkbox" checked={stageDraft?.is_active ?? false}
                 onChange={event => setStageDraft(current => current && ({ ...current, is_active: event.target.checked }))} />Active</label>
             </>}
+            <label><span className={labelClass}>Upload cover image</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={async event => {
+              const file = event.target.files?.[0]; event.currentTarget.value = '';
+              if (!file) return;
+              setUploading(true); setUploadProgress(0); setError('');
+              try {
+                const uploaded = await sadhanaMediaService.upload(file, 'image', setUploadProgress);
+                if (categoryDraft) setCategoryDraft(current => current && ({ ...current, cover_image_url: uploaded.media_url }));
+                else setStageDraft(current => current && ({ ...current, cover_image_url: uploaded.media_url }));
+              } catch (cause) { setError(cause instanceof Error ? cause.message : 'Image upload failed.'); }
+              finally { setUploading(false); }
+            }} /></label>
+            {uploading && <progress aria-label="Artwork upload progress" max={100} value={uploadProgress} className="w-full" />}
+            {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => { setCategoryDraft(null); setStageDraft(null); }} className="rounded-lg border border-white/10 px-4 py-2 text-sm">Cancel</button>
-              <button disabled={saving} className="rounded-lg bg-[#f2ca50] px-4 py-2 text-sm font-bold text-[#3c2f00]">Save</button>
+              <button type="button" disabled={uploading || saving} onClick={() => { setCategoryDraft(null); setStageDraft(null); }} className="rounded-lg border border-white/10 px-4 py-2 text-sm">Cancel</button>
+              <button disabled={saving || uploading} className="rounded-lg bg-[#f2ca50] px-4 py-2 text-sm font-bold text-[#3c2f00]">Save</button>
             </div>
           </form>
         </div>

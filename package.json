@@ -4,13 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
+    "dev": "vite --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "check:edge": "deno check supabase/functions/sadhana-management/index.ts supabase/functions/emotions-admin/index.ts supabase/functions/admin-session/index.ts supabase/functions/admin-dashboard/index.ts supabase/functions/admin-users/index.ts supabase/functions/admin-mobile-notifications/index.ts supabase/functions/register-device-token/index.ts supabase/functions/sadhana-practices/index.ts supabase/functions/sadhana-media/index.ts supabase/functions/meditation-admin/index.ts supabase/functions/r2-upload/index.ts supabase/functions/publish-content/index.ts supabase/functions/sloka-audio/index.ts",
+    "check:edge": "deno check supabase/functions/sadhana-management/index.ts supabase/functions/emotions-admin/index.ts supabase/functions/admin-session/index.ts supabase/functions/admin-dashboard/index.ts supabase/functions/admin-users/index.ts supabase/functions/admin-mobile-notifications/index.ts supabase/functions/register-device-token/index.ts supabase/functions/sadhana-practices/index.ts supabase/functions/sadhana-media/index.ts supabase/functions/meditation-admin/index.ts supabase/functions/chant-admin/index.ts supabase/functions/r2-upload/index.ts supabase/functions/publish-content/index.ts supabase/functions/sloka-audio/index.ts",
     "test:xp-db": "node --test tests/sadhanaXpDatabase.test.mjs",
     "test:xp-backend": "tsx --test tests/sadhanaXpBackend.test.ts",
     "test:xp-postgres": "node tests/runSadhanaNative.mjs"

@@ -10,6 +10,7 @@ const userFields =
 const configuredOrigins = Deno.env.get('ADMIN_USERS_ALLOWED_ORIGINS') ?? '';
 const allowedOrigins = [
   'http://localhost:3000',
+  'http://localhost:3001',
   ...configuredOrigins.split(',').map(origin => origin.trim()).filter(Boolean),
 ];
 

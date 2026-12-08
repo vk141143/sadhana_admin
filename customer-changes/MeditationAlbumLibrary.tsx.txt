@@ -1,0 +1,417 @@
+import { SilentMeditation } from './SilentMeditation';
+import { meditationDiagnostic } from '../../lib/meditationDiagnostics';
+import { useAndroidBackHandler } from '../../lib/androidBack';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ChevronRight, Clock3, Flower2, Pause, Play } from 'lucide-react';
+import {
+  fetchMeditationAlbums,
+  fetchMeditationTracks,
+  formatTrackDuration,
+  SUPPORTED_MEDITATION_LANGUAGES,
+  type MeditationAlbum,
+  type MeditationBellSound,
+  type MeditationTrack,
+} from '../../lib/meditationLibrary';
+
+interface MeditationAlbumLibraryProps {
+  onBack: () => void;
+  onTrackSelect?: (track: MeditationTrack, album: MeditationAlbum, tracks?: MeditationTrack[]) => void;
+  bellAudioUrl?: string | null;
+  bells?: MeditationBellSound[];
+  selectedBellId?: string | null;
+  onSelectBell?: (id: string) => void;
+  bellError?: string;
+  onRetryBells?: () => void;
+  useBrowserHistory?: boolean;
+}
+
+import { MeditationArtwork, MeditationSkeleton } from './MeditationArtwork';
+
+type LibraryScreen = 'albums' | 'tracks';
+
+function playBellUrl(url: string | null | undefined) {
+  if (!url) return;
+  try {
+    const audio = new Audio(url);
+    audio.volume = 0.7;
+    void audio.play().catch(() => {});
+  } catch {}
+}
+
+export const MeditationAlbumLibrary: React.FC<MeditationAlbumLibraryProps> = ({
+  onBack,
+  onTrackSelect,
+  bellAudioUrl,
+  bells = [], selectedBellId, onSelectBell, bellError, onRetryBells, useBrowserHistory = false,
+}) => {
+  const [silentTrack, setSilentTrack] = useState<MeditationTrack | null>(null);
+  const [screen, setScreen] = useState<LibraryScreen>('albums');
+  const [albums, setAlbums] = useState<MeditationAlbum[]>([]);
+  const [albumsLoading, setAlbumsLoading] = useState(true);
+  const [albumsError, setAlbumsError] = useState('');
+  const [albumsRevision, setAlbumsRevision] = useState(0);
+
+  const [selectedAlbum, setSelectedAlbum] = useState<MeditationAlbum | null>(null);
+  const [tracks, setTracks] = useState<MeditationTrack[]>([]);
+  const [tracksLoading, setTracksLoading] = useState(false);
+  const [tracksError, setTracksError] = useState('');
+  const [tracksRevision, setTracksRevision] = useState(0);
+
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [languageFilter, setLanguageFilter] = useState<string>('all');
+  const [playingTrack, setPlayingTrack] = useState<MeditationTrack | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentSec, setCurrentSec] = useState(0);
+  const [durationSec, setDurationSec] = useState(0);
+  const [audioError, setAudioError] = useState('');
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const bellUrlRef = useRef(bellAudioUrl);
+  bellUrlRef.current = bellAudioUrl;
+
+  const stopPlayback = () => {
+    const audio = audioRef.current;
+    audioRef.current = null;
+    audio?.pause();
+    setPlayingTrack(null);
+    setIsPlaying(false);
+    setAudioError('');
+  };
+
+  useEffect(() => {
+    if (!useBrowserHistory) return;
+    const syncAlbum = () => {
+      setSilentTrack(null);
+      stopPlayback();
+      const album = albums.find(item => item.id === window.history.state?.meditationAlbumId) ?? null;
+      setSelectedAlbum(album);
+      setScreen(album ? 'tracks' : 'albums');
+      setLanguageFilter('all');
+    setTypeFilter('all');
+      if (!album) setAlbumsRevision(value => value + 1);
+    };
+    window.addEventListener('popstate', syncAlbum);
+    return () => window.removeEventListener('popstate', syncAlbum);
+  }, [albums, useBrowserHistory]);
+
+  useEffect(() => { meditationDiagnostic('component', { component: 'MeditationAlbumLibrary' }); }, []);
+
+  useEffect(() => {
+    meditationDiagnostic('album selection', { albumId: selectedAlbum?.id ?? null, trackCount: tracks.length });
+  }, [selectedAlbum, tracks]);
+
+  // Fetch albums
+  useEffect(() => {
+    let active = true;
+    setAlbumsLoading(true);
+    setAlbumsError('');
+    fetchMeditationAlbums()
+      .then(rows => {
+        if (!active) return;
+        setAlbums(rows);
+        if (useBrowserHistory) {
+          const restored = rows.find(album => album.id === window.history.state?.meditationAlbumId) ?? null;
+          setSelectedAlbum(restored);
+          setScreen(restored ? 'tracks' : 'albums');
+        }
+      })
+      .catch(cause => { if (active) setAlbumsError(cause instanceof Error ? cause.message : 'Albums could not be loaded.'); })
+      .finally(() => { if (active) setAlbumsLoading(false); });
+    return () => { active = false; };
+  }, [albumsRevision, useBrowserHistory]);
+
+  // Fetch tracks when album selected
+  useEffect(() => {
+    if (!selectedAlbum) return;
+    let active = true;
+    setTracksLoading(true);
+    setTracksError('');
+    fetchMeditationTracks(selectedAlbum.id)
+      .then(rows => { if (active) setTracks(rows.filter(track => track.album_id === selectedAlbum.id)); })
+      .catch(cause => { if (active) setTracksError(cause instanceof Error ? cause.message : 'Tracks could not be loaded.'); })
+      .finally(() => { if (active) setTracksLoading(false); });
+    return () => { active = false; };
+  }, [selectedAlbum, tracksRevision]);
+
+  // Cleanup audio on unmount
+  useEffect(() => () => {
+    const audio = audioRef.current;
+    audioRef.current = null;
+    audio?.pause();
+  }, []);
+
+  const openAlbum = (album: MeditationAlbum) => {
+    stopPlayback();
+    if (useBrowserHistory) window.history.pushState({ ...window.history.state, meditationAlbumId: album.id }, '', '#meditation');
+    setTracks([]);
+    setSelectedAlbum(album);
+    setLanguageFilter('all');
+    setTypeFilter('all');
+    setScreen('tracks');
+  };
+
+  const goBack = () => {
+    if (silentTrack) { setSilentTrack(null); return; }
+    if (screen === 'tracks') {
+      if (useBrowserHistory) { window.history.back(); return; }
+      stopPlayback();
+      setSelectedAlbum(null);
+      setScreen('albums');
+    } else {
+      onBack();
+    }
+  };
+
+  useAndroidBackHandler(() => { if (screen !== 'tracks') return false; goBack(); return true; }, true, 710);
+
+  const playTrack = (track: MeditationTrack) => {
+    if (track.meditation_mode === 'audio_less') { stopPlayback(); setSilentTrack(track); return; }
+    if (onTrackSelect && selectedAlbum) {
+      stopPlayback();
+      onTrackSelect(track, selectedAlbum, tracks.filter(t => t.meditation_mode !== 'audio_less'));
+      return;
+    }
+    setAudioError('');
+    if (playingTrack?.id === track.id) {
+      if (isPlaying) {
+        audioRef.current?.pause();
+        setIsPlaying(false);
+      } else {
+        void audioRef.current?.play().catch(() => setAudioError('Audio could not be played.'));
+      }
+      return;
+    }
+
+    audioRef.current?.pause();
+    const audio = new Audio(track.audio_url);
+    audioRef.current = audio;
+
+    audio.addEventListener('loadedmetadata', () => {
+      if (audioRef.current !== audio) return;
+      setDurationSec(Number.isFinite(audio.duration) ? audio.duration : 0);
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (audioRef.current !== audio) return;
+      setCurrentSec(audio.currentTime);
+    });
+    audio.addEventListener('playing', () => {
+      if (audioRef.current !== audio) return;
+      setIsPlaying(true);
+    });
+    audio.addEventListener('pause', () => { if (audioRef.current === audio) setIsPlaying(false); });
+    audio.addEventListener('ended', () => {
+      if (audioRef.current !== audio) return;
+      setIsPlaying(false);
+      playBellUrl(bellUrlRef.current);
+    });
+    audio.addEventListener('error', () => {
+      if (audioRef.current !== audio) return;
+      setIsPlaying(false);
+      setAudioError('This track could not be loaded. Please try again.');
+    });
+
+    setPlayingTrack(track);
+    setCurrentSec(0);
+    setDurationSec(track.duration_seconds ?? 0);
+    setIsPlaying(false);
+    void audio.play().catch(() => { if (audioRef.current === audio) { setIsPlaying(false); setAudioError('Audio could not be played.'); } });
+  };
+
+  const seek = (sec: number) => {
+    if (!audioRef.current || !Number.isFinite(audioRef.current.duration)) return;
+    audioRef.current.currentTime = Math.max(0, Math.min(audioRef.current.duration, sec));
+    setCurrentSec(audioRef.current.currentTime);
+  };
+
+  const availableLanguages = Array.from(new Set(tracks.map(t => t.language)));
+  const matchesType = (value: string | null) => typeFilter === 'all' ||
+    (typeFilter === 'guided' ? /guid|meditat/i : typeFilter === 'chanting' ? /chant|mantra|sloka/i : /breath|pranayam/i).test(value ?? '');
+  const filteredAlbums = albums.filter(album => matchesType(album.category));
+  const filteredTracks = tracks.filter(track => (languageFilter === 'all' || track.language === languageFilter) && matchesType(track.track_type || selectedAlbum?.category || null));
+
+  const fmtSec = (s: number) => {
+    const safe = Math.max(0, Math.floor(s));
+    return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
+  };
+
+  if (silentTrack) return <SilentMeditation key={silentTrack.id} track={silentTrack} onBack={() => setSilentTrack(null)} />;
+
+  return (
+    <div className="meditation-album-library">
+      <header className="meditation-screen-header">
+        <button type="button" className="meditation-icon-button" aria-label="Go back" onClick={goBack}>
+          <ArrowLeft size={19} />
+        </button>
+        <h1>{screen === 'albums' ? 'Meditation Library' : (selectedAlbum?.title ?? 'Tracks')}</h1>
+        <span className="meditation-header-spacer" aria-hidden="true" />
+      </header>
+
+      <div className="meditation-type-filters meditation-filter-list" role="group" aria-label="Filter meditation type">
+        {['all', 'guided', 'chanting', 'breathe'].map(type => <button key={type} type="button" className="meditation-filter-pill" aria-pressed={typeFilter === type} onClick={() => setTypeFilter(type)}>{type[0].toUpperCase() + type.slice(1)}</button>)}
+      </div>
+      {screen === 'albums' && (
+        <section className="meditation-library-content" aria-label="Meditation albums">
+          {albumsLoading ? (
+            <MeditationSkeleton label="Loading meditation albums" />
+          ) : albumsError ? (
+            <p className="meditation-empty-state" role="alert">
+              {albumsError}
+              <button type="button" className="meditation-text-link" onClick={() => setAlbumsRevision(v => v + 1)}>
+                Retry
+              </button>
+            </p>
+          ) : filteredAlbums.length === 0 ? (
+            <p className="meditation-empty-state">{albums.length ? 'No published albums in this category yet.' : 'No published meditation albums are available yet.'}</p>
+          ) : (
+            <div className="meditation-library-list">
+              {filteredAlbums.map(album => (
+                <button
+                  type="button"
+                  className="meditation-library-card w-full"
+                  key={album.id}
+                  aria-label={`Open ${album.title}`}
+                  onClick={() => openAlbum(album)}
+                >
+                  <MeditationArtwork className="meditation-library-art" src={album.cover_image_url} />
+                  <span className="meditation-library-info">
+                    <h2>{album.title}</h2>
+                    {album.description && <p>{album.description}</p>}
+                    <span className="meditation-library-meta">{album.category}{album.is_featured ? (album.category ? ' · Featured' : 'Featured') : ''}</span>
+                  </span>
+                  <span className="meditation-play-button" aria-hidden="true">
+                    <ChevronRight size={18} />
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {screen === 'tracks' && (
+        <section className="meditation-library-content" aria-label="Meditation tracks">
+          {/* Language filter */}
+          {availableLanguages.length > 1 && (
+            <div className="meditation-filter-list" role="group" aria-label="Filter by language">
+              <button
+                type="button"
+                className="meditation-filter-pill"
+                aria-pressed={languageFilter === 'all'}
+                onClick={() => setLanguageFilter('all')}
+              >
+                All
+              </button>
+              {availableLanguages.map(code => {
+                const lang = SUPPORTED_MEDITATION_LANGUAGES.find(l => l.code === code);
+                return (
+                  <button
+                    type="button"
+                    className="meditation-filter-pill"
+                    key={code}
+                    aria-pressed={languageFilter === code}
+                    onClick={() => setLanguageFilter(code)}
+                  >
+                    {lang?.label ?? code}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {tracksLoading ? (
+            <MeditationSkeleton label="Loading tracks" />
+          ) : tracksError ? (
+            <p className="meditation-empty-state" role="alert">
+              {tracksError}
+              <button type="button" className="meditation-text-link" onClick={() => setTracksRevision(v => v + 1)}>
+                Retry
+              </button>
+            </p>
+          ) : filteredTracks.length === 0 ? (
+            <p className="meditation-empty-state">
+              {tracks.length ? 'No tracks available in this language.' : 'No published tracks in this album yet.'}
+            </p>
+          ) : (
+            <div className="meditation-library-list">
+              {filteredTracks.map(track => {
+                const active = playingTrack?.id === track.id;
+                return (
+                  <button
+                    type="button"
+                    className="meditation-library-card w-full"
+                    key={track.id}
+                    aria-label={track.meditation_mode === 'audio_less' ? `Read & Meditate: ${track.title}` : active && isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
+                    onClick={() => playTrack(track)}
+                  >
+                    <MeditationArtwork className="meditation-library-art" src={track.thumbnail_url} fallback={selectedAlbum?.cover_image_url} />
+                    <span className="meditation-library-info">
+                      <h2>{track.title}</h2>
+                      {track.description && <p>{track.description}</p>}
+                      <span className="meditation-library-meta">
+                        {(() => {
+                          const lang = SUPPORTED_MEDITATION_LANGUAGES.find(l => l.code === track.language);
+                          return lang?.label ?? track.language;
+                        })()}
+                        {track.track_type && <> · {track.track_type.replace(/_/g, ' ')}</>}
+                        {track.duration_seconds !== null && (
+                          <> · {formatTrackDuration(track.duration_seconds)}</>
+                        )}
+                      </span>
+                    </span>
+                    <span className="meditation-play-button" aria-hidden="true">
+                      {track.meditation_mode === 'audio_less' ? <span>Read</span> : active && isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Inline mini-player for active track */}
+          {playingTrack && (
+            <div className="meditation-album-player" role="region" aria-label={`Now playing: ${playingTrack.title}`}>
+              {audioError && (
+                <p className="meditation-inline-error" role="alert">{audioError}</p>
+              )}
+              <div className="meditation-album-player-title">{playingTrack.title}</div>
+              <input
+                className="meditation-progress-range"
+                type="range"
+                aria-label="Playback position"
+                min={0}
+                max={durationSec || 1}
+                value={currentSec}
+                onChange={e => seek(Number(e.target.value))}
+              />
+              <div className="meditation-time-row">
+                <span>{fmtSec(currentSec)}</span>
+                <span>{durationSec ? fmtSec(durationSec) : 'â€”'}</span>
+              </div>
+              <div className="meditation-player-controls">
+                <button
+                  type="button"
+                  className="meditation-main-play"
+                  aria-label={isPlaying ? 'Pause' : 'Play'}
+                  onClick={() => playTrack(playingTrack)}
+                >
+                  {isPlaying
+                    ? <Pause size={22} fill="currentColor" />
+                    : <Play size={22} fill="currentColor" />}
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+      <details className="meditation-bell-settings"><summary>Session bell settings</summary>
+      <section aria-label="Bell sound selection">
+        {bellError ? <p role="alert">{bellError} <button type="button" onClick={onRetryBells}>Retry bell sounds</button></p>
+          : bells.length ? <label>End-of-session bell
+            <select aria-label="End-of-session bell" value={selectedBellId ?? ''} onChange={event => onSelectBell?.(event.target.value)}>
+              {bells.map(bell => <option key={bell.id} value={bell.id}>{bell.name}{bell.is_default ? ' (default)' : ''}</option>)}
+            </select>
+          </label> : <p>No published bell sounds are available yet.</p>}
+      </section></details>
+
+    </div>
+  );
+};

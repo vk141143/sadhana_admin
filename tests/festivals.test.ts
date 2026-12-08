@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { supabase } from '../src/services/supabaseClient';
-import { saveFestivalWizard, fetchFestivalFull, insertFestivalMedia, upsertContent } from '../src/services/festivalService';
+import { saveFestivalWizard, fetchFestivalFull, insertFestivalMedia, upsertContent, deleteFestival } from '../src/services/festivalService';
 import { validateFestival, festivalTime, type FestivalDraft } from '../src/services/festivalValidation';
 import { validateFestivalMedia, festivalMediaRules, festivalUploadIdentity } from '../src/services/festivalMediaValidation';
 import { uploadFestivalMediaToR2, uploadFestivalJsonToR2 } from '../src/services/r2Client';
@@ -26,9 +26,15 @@ test('draft can omit date, publish cannot; validates dates, years, ranges and se
   const d = draft();
   assert.deepEqual(validateFestival(d), []);
   assert.ok(validateFestival(d, true).some(e => e.field === 'festival_date'));
-  d.occurrence = { year: 2026.5, festival_date: '2026-02-30', custom_timings: [{ name: 'Puja', start: '14:00', end: '13:00', description: '' }] };
+  d.occurrence = {
+    year: 2026.5,
+    festival_date: '2026-02-30',
+    tithi_start: '2026-02-10T10:00:00+05:30',
+    tithi_end: '2026-02-10T09:00:00+05:30',
+    custom_timings: [{ name: 'Puja', start: '14:00', end: '13:00', description: '' }],
+  };
   d.settings.show_from = '2026-02-30';
-  assert.deepEqual(new Set(validateFestival(d).map(e => e.field)), new Set(['year','festival_date','custom_timings.0','show_from']));
+  assert.deepEqual(new Set(validateFestival(d).map(e => e.field)), new Set(['year','festival_date','tithi_timing','custom_timings.0','show_from']));
   assert.equal(festivalTime('2026-11-07T04:00:00Z'), '09:30');
 });
 
@@ -47,6 +53,16 @@ test('RPC successful save returns actual ID and retains it for caller', async t 
   assert.equal(await saveFestivalWizard(null, draft(), 'Draft', 2, value => { id = value; }), 'database-id');
   assert.equal(id, 'database-id');
   assert.equal(calls.length, 0);
+});
+
+test('editing saves against the existing festival UUID', async t => {
+  let payload: any;
+  t.mock.method(supabase, 'rpc', async (_name: string, value: any) => {
+    payload = value;
+    return { data: 'existing-id', error: null };
+  });
+  assert.equal(await saveFestivalWizard('existing-id', draft(), 'Draft', 9), 'existing-id');
+  assert.equal(payload.p_id, 'existing-id');
 });
 
 test('missing RPC fallback updates parent, saves partial draft without inventing date and uses settings conflict key', async t => {
@@ -131,7 +147,14 @@ test('successful binary and JSON uploads are reused on metadata retry', async t 
 
 test('all nine steps send dedicated payloads, preserve nested fields and exclude client-only data', async t => {
   const d = draft();
-  d.occurrence = { year: 2026, festival_date: '2026-11-07', nakshatra_name: 'Rohini', yoga_name: 'Harshana', fasting_enabled: true, fasting_rules: 'Water permitted', custom_timings: [{ name: 'Puja', start: '06:00', end: '07:00', description: 'Morning' }] };
+  d.occurrence = {
+    year: 2026, festival_date: '2026-11-07', tithi_name: 'Ashtami',
+    tithi_start: '2026-11-06T22:00:00+05:30', tithi_end: '2026-11-07T21:00:00+05:30',
+    nakshatra_name: 'Rohini', nakshatra_start: '2026-11-06T23:00:00+05:30',
+    nakshatra_end: '2026-11-07T22:00:00+05:30', yoga_name: 'Harshana', karana_name: 'Bava',
+    fasting_enabled: true, fasting_rules: 'Water permitted',
+    custom_timings: [{ name: 'Puja', start: '06:00', end: '07:00', description: 'Morning' }],
+  };
   d.content = { festival_story: [{ title: 'Story', content: 'Text' }], puja_samagri: [{ item: 'Flowers', quantity: '5', required: true }], related_mantras: [{ id: 'reference', title: 'Mantra' }], story_r2_url: 'https://media.example/story.json' };
   (d.festival as any).banner_url = 'client-only';
   const payloads: any[] = [];
@@ -171,4 +194,17 @@ test('archive fallback preserves relationships and assigns archived occurrence s
   assert.equal(calls.some(c => op(c,'delete')), false);
   assert.equal(op(calls.find(c => c.table === 'festival_occurrences' && op(c,'update'))!, 'update')?.[1].status, 'archived');
   assert.equal(op(calls.at(-1)!, 'update')?.[1].status, 'Archived');
+});
+
+test('delete removes the requested festival by UUID and reports database errors', async t => {
+  const calls = database(t, () => ({ data: { id: 'festival-id' }, error: null }));
+  await deleteFestival('festival-id');
+  const deletion = calls[0];
+  assert.equal(deletion.table, 'festivals');
+  assert.ok(op(deletion, 'delete'));
+  assert.deepEqual(op(deletion, 'eq'), ['eq', 'id', 'festival-id']);
+
+  t.mock.restoreAll();
+  database(t, () => ({ data: null, error: { message: 'Not authorized to delete this festival.' } }));
+  await assert.rejects(deleteFestival('festival-id'), /Not authorized to delete this festival/);
 });

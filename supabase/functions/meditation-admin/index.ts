@@ -1,3 +1,4 @@
+import { isUuid, isResource, validDays, readBody, listResource, saveResource, deleteResource, type MeditationSessionRow } from '../_shared/meditationAdminContent.ts';
 import { requireAdmin } from '../_shared/requireAdmin.ts';
 import { AccessError } from '../_shared/adminPolicy.ts';
 
@@ -9,181 +10,18 @@ const headers = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-const resources = {
-  practices: {
-    table: 'meditation_practices',
-    fields: ['id', 'category_id', 'stage_id', 'name', 'slug', 'subtitle', 'description',
-      'instructions', 'meditation_type', 'difficulty', 'default_duration_seconds',
-      'available_durations_seconds', 'requires_audio', 'has_ambient_audio', 'has_bell',
-      'allow_silent_mode', 'cover_image_url', 'benefits', 'tags', 'is_featured',
-      'is_active', 'display_order'],
-    order: ['display_order', 'name'],
-  },
-  categories: {
-    table: 'meditation_categories',
-    fields: ['id', 'name', 'slug', 'description', 'icon_url', 'cover_image_url', 'display_order', 'is_active'],
-    order: ['display_order', 'name'],
-  },
-  stages: {
-    table: 'meditation_stages',
-    fields: ['id', 'category_id', 'name', 'slug', 'description', 'stage_number', 'difficulty',
-      'estimated_duration_minutes', 'cover_image_url', 'is_active', 'display_order'],
-    order: ['display_order', 'stage_number'],
-  },
-  translations: {
-    table: 'meditation_practice_translations',
-    fields: ['id', 'practice_id', 'language_code', 'display_name', 'subtitle', 'description',
-      'instructions', 'benefits'],
-    order: ['language_code'],
-    conflict: 'practice_id,language_code',
-  },
-  phases: {
-    table: 'meditation_session_phases',
-    fields: ['id', 'practice_id', 'phase_name', 'phase_type', 'duration_seconds',
-      'instructions', 'audio_asset_id', 'display_order'],
-    order: ['display_order', 'created_at'],
-  },
-  audio: {
-    table: 'meditation_audio_assets',
-    fields: ['id', 'practice_id', 'audio_type', 'language_code', 'title', 'storage_provider',
-      'storage_key', 'public_url', 'duration_seconds', 'file_size_bytes', 'mime_type',
-      'is_default', 'display_order', 'is_active'],
-    order: ['display_order', 'created_at'],
-  },
-  assignments: {
-    table: 'meditation_stage_practices',
-    fields: ['id', 'stage_id', 'practice_id', 'sequence_number', 'is_required'],
-    order: ['sequence_number', 'created_at'],
-    conflict: 'stage_id,practice_id',
-  },
-  recommendations: {
-    table: 'meditation_daily_recommendations',
-    fields: ['id', 'practice_id', 'recommendation_date', 'title', 'description',
-      'display_order', 'is_active'],
-    order: ['recommendation_date', 'display_order'],
-    conflict: 'practice_id,recommendation_date',
-  },
-} as const;
-
-type Resource = keyof typeof resources;
-
-function reply(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers });
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isUuid(value: unknown): value is string {
-  return typeof value === 'string' &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
-}
-
-function isResource(value: unknown): value is Resource {
-  return typeof value === 'string' && Object.hasOwn(resources, value);
-}
-
-async function readBody(request: Request): Promise<Record<string, unknown> | null> {
-  const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > 30000) return null;
-  try {
-    const body: unknown = JSON.parse(text);
-    return isRecord(body) ? body : null;
-  } catch {
-    return null;
-  }
-}
-
-function filteredItem(resource: Resource, value: unknown): Record<string, unknown> | null {
-  if (!isRecord(value)) return null;
-  const config = resources[resource];
-  const allowedFields: readonly string[] = config.fields;
-  if (Object.keys(value).some(key => !allowedFields.includes(key))) return null;
-  const item: Record<string, unknown> = {};
-  for (const field of config.fields) {
-    if (Object.hasOwn(value, field)) item[field] = value[field];
-  }
-  return item;
-}
-
-function validDays(value: unknown): value is 7 | 30 | 90 {
-  return value === 7 || value === 30 || value === 90;
-}
-
-interface MeditationSessionRow {
-  id?: string;
-  firebase_uid: string;
-  practice_id?: string | null;
-  stage_id?: string | null;
-  status: string;
-  planned_duration_seconds?: number;
-  elapsed_duration_seconds: number;
-  completion_percentage?: number;
-  xp_awarded: number;
-  sadhana_synced: boolean;
-  started_at: string;
-  completed_at?: string | null;
-}
-
-async function listResource(db: any, resource: Resource, body: Record<string, unknown>) {
-  const config = resources[resource];
-  let query = db.from(config.table).select('*');
-  if (body.practice_id !== undefined) {
-    if (!isUuid(body.practice_id)) return { error: 'Practice ID must be a valid UUID.', status: 400 };
-    query = query.eq('practice_id', body.practice_id);
-  }
-  for (const field of config.order) {
-    query = query.order(field, { ascending: resource !== 'recommendations' || field !== 'recommendation_date' });
-  }
-  const result = await query;
-  if (result.error) throw result.error;
-  return { items: result.data ?? [] };
-}
-
-async function saveResource(db: any, resource: Resource, value: unknown) {
-  const config = resources[resource];
-  const item = filteredItem(resource, value);
-  if (!item || Object.keys(item).length === 0) {
-    return { error: 'The submitted Meditation content fields are invalid.', status: 400 };
-  }
-  if (item.id !== undefined && !isUuid(item.id)) {
-    return { error: 'Record ID must be a valid UUID.', status: 400 };
-  }
-
-  let query;
-  if (item.id) {
-    const id = item.id;
-    delete item.id;
-    query = db.from(config.table).update(item).eq('id', id).select('*').maybeSingle();
-  } else if ('conflict' in config) {
-    query = db.from(config.table).upsert(item, { onConflict: config.conflict }).select('*').single();
-  } else {
-    query = db.from(config.table).insert(item).select('*').single();
-  }
-  const result = await query;
-  if (result.error) {
-    if (result.error.code === '23505') {
-      return { error: 'A record with the same slug or relationship already exists.', status: 409 };
-    }
-    if (result.error.code === '23503' || result.error.code === '23514' || result.error.code === '22P02') {
-      return { error: 'The submitted content references an invalid record or value.', status: 400 };
-    }
-    throw result.error;
-  }
-  if (!result.data) return { error: 'The requested record was not found.', status: 404 };
-  return { item: result.data };
-}
-
-async function deleteResource(db: any, resource: unknown, id: unknown) {
-  if (!['translations', 'phases', 'assignments', 'recommendations'].includes(String(resource))) {
-    return { error: 'This Meditation record cannot be deleted.', status: 400 };
-  }
-  if (!isResource(resource) || !isUuid(id)) return { error: 'A valid record ID is required.', status: 400 };
-  const result = await db.from(resources[resource].table).delete().eq('id', id).select('id').maybeSingle();
-  if (result.error) throw result.error;
-  if (!result.data) return { error: 'The requested record was not found.', status: 404 };
-  return { item: true };
+function reply(body: unknown, status = 200): Response { return new Response(JSON.stringify(body), { status, headers }); }
+async function verifyMedia(request: Request, url: unknown, kind: 'image' | 'audio') {
+  const base = Deno.env.get('R2_PUBLIC_URL')?.replace(/\/+$/, '');
+  if (!base || typeof url !== 'string' || !url.startsWith(base + '/')) throw new Error('Select media uploaded through the secure R2 uploader.');
+  const key = url.slice(base.length + 1);
+  const response = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/sadhana-media`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: request.headers.get('Authorization') ?? '', apikey: request.headers.get('apikey') ?? '' },
+    body: JSON.stringify({ action: 'complete', object_key: key }),
+  });
+  const verified = await response.json();
+  if (!response.ok || verified.media_url !== url || verified.object_key !== key || verified.media_type !== kind) throw new Error('The uploaded media could not be verified.');
+  return key;
 }
 
 async function getSessions(db: any, days: 7 | 30 | 90, includeUsers: boolean): Promise<MeditationSessionRow[]> {
@@ -281,8 +119,8 @@ Deno.serve(async request => {
 
   const body = await readBody(request);
   if (!body || typeof body.action !== 'string') return reply({ error: 'A valid JSON action is required.' }, 400);
-  const readActions = ['list', 'analytics', 'tracking'];
-  const writeActions = ['save', 'delete'];
+  const readActions = ['list', 'analytics', 'tracking', 'permissions'];
+  const writeActions = ['save', 'delete', 'reorder'];
   if (!readActions.includes(body.action) && !writeActions.includes(body.action)) {
     return reply({ error: 'Unsupported Meditation administration action.' }, 400);
   }
@@ -297,6 +135,13 @@ Deno.serve(async request => {
   }
 
   try {
+    if (body.action === 'permissions') return reply({ item: { can_write: ['editor', 'super_admin'].includes(adminContext.admin.role) } });
+    if (body.action === 'reorder') {
+      if (!isUuid(body.practice_id) || !Array.isArray(body.ids) || !body.ids.every(isUuid)) return reply({ error: 'Invalid phase order.' }, 400);
+      const result = await adminContext.db.rpc('meditation_admin_reorder_phases', { p_practice_id: body.practice_id, p_ids: body.ids });
+      if (result.error) return reply({ error: 'Phase order changed or is invalid. Reload and retry.' }, 409);
+      return reply({ item: true });
+    }
     if (body.action === 'list') {
       if (!isResource(body.resource)) return reply({ error: 'Unsupported Meditation content resource.' }, 400);
       const result = await listResource(adminContext.db, body.resource, body);
@@ -304,7 +149,7 @@ Deno.serve(async request => {
     }
     if (body.action === 'save') {
       if (!isResource(body.resource)) return reply({ error: 'Unsupported Meditation content resource.' }, 400);
-      const result = await saveResource(adminContext.db, body.resource, body.item);
+      const result = await saveResource(adminContext.db, body.resource, body.item, request, verifyMedia);
       return 'error' in result ? reply({ error: result.error }, result.status) : reply(result);
     }
     if (body.action === 'delete') {

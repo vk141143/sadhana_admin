@@ -18,7 +18,7 @@ test('failed completion retries verification without uploading again; concurrent
   }
   globalThis.XMLHttpRequest = XHR as any;
   Object.defineProperty(supabase, 'functions', { configurable: true, value: { invoke: async (_: string, { body }: any) => {
-    if (body.action === 'sign') { signs++; return { error: null, data: { upload_url: 'https://r2.example/signed', object_key: 'sadhana-practices/test.png', media_type: 'image', content_type: 'image/png' } }; }
+    if (body.action === 'sign') { signs++; return { error: null, data: { upload_url: 'https://r2.example/signed', object_key: 'sadhana-practices/test.png', allow_replace: false, media_type: 'image', content_type: 'image/png' } }; }
     completes++;
     return failComplete ? { error: new Error('offline'), data: null }
       : { error: null, data: { object_key: 'sadhana-practices/test.png', media_url: 'https://r2.example/test.png', media_type: 'image' } };
@@ -37,5 +37,44 @@ test('failed completion retries verification without uploading again; concurrent
   } finally {
     globalThis.XMLHttpRequest = previousXHR;
     if (original) Object.defineProperty(supabase, 'functions', original); else delete (supabase as any).functions;
+  }
+});
+
+test('meditation asset replacement uses its stable R2 key without a no-overwrite header', async () => {
+  const original = Object.getOwnPropertyDescriptor(supabase, 'functions');
+  const previousXHR = globalThis.XMLHttpRequest;
+  const headers: string[] = [];
+  const id = '1c6a902e-594c-48af-a19b-4dd1a45dc9d1';
+  const objectKey = `meditation/tracks/${id}/audio.mp3`;
+  class XHR {
+    upload = {};
+    status = 200;
+    onload?: () => void;
+    open() {}
+    setRequestHeader(name: string) { headers.push(name); }
+    send() { queueMicrotask(() => this.onload?.()); }
+  }
+  globalThis.XMLHttpRequest = XHR as any;
+  Object.defineProperty(supabase, 'functions', { configurable: true, value: { invoke: async (_: string, { body }: any) => {
+    if (body.action === 'sign') return { error: null, data: {
+      upload_url: 'https://r2.example/signed', object_key: objectKey,
+      allow_replace: true, media_type: 'audio', content_type: 'audio/mpeg',
+    } };
+    return { error: null, data: {
+      object_key: objectKey, media_url: `https://r2.example/${objectKey}`, media_type: 'audio',
+    } };
+  } } });
+  try {
+    await sadhanaMediaService.upload(
+      new File(['replacement audio fixture'], 'track.mp3', { type: 'audio/mpeg' }),
+      'audio',
+      () => {},
+      { library: 'tracks', recordId: id, asset: 'audio' },
+    );
+    assert.ok(!headers.includes('If-None-Match'));
+  } finally {
+    globalThis.XMLHttpRequest = previousXHR;
+    if (original) Object.defineProperty(supabase, 'functions', original);
+    else delete (supabase as any).functions;
   }
 });

@@ -370,8 +370,14 @@ export const upsertFestivalSettings = async (
 // ── Delete ────────────────────────────────────────────────────────────────────
 
 export const deleteFestival = async (id: string): Promise<void> => {
-  const { error } = await supabase.from('festivals').update({ status: 'Archived', is_active: false }).eq('id', id);
-  if (error) throw error;
+  const { data, error } = await supabase
+    .from('festivals')
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .single();
+  if (error) throw new Error(error.message);
+  if (data.id !== id) throw new Error('Festival deletion did not confirm the requested festival.');
 };
 
 // ── Duplicate ─────────────────────────────────────────────────────────────────

@@ -18,7 +18,7 @@ function makeHarness(options: {
   storedObject?: PracticeMediaObject | null;
   inspectFailure?: boolean;
 } = {}) {
-  const signed: Array<{ objectKey: string; contentType: string; contentLength: number }> = [];
+  const signed: Array<{ objectKey: string; contentType: string; contentLength: number; allowReplace: boolean }> = [];
   const handler = createSadhanaMediaHandler({
     async authorize(request) {
       if (!request.headers.get('Authorization')) throw new AccessError(401, 'Authentication required.');
@@ -49,7 +49,7 @@ const signRequest = (payload: Record<string, unknown>) => new Request('https://e
   body: JSON.stringify(payload),
 });
 
-test('authorizes editor and issues a unique conditional R2 upload URL', async () => {
+test('authorizes editor and issues a unique no-overwrite R2 upload URL', async () => {
   const { handler, signed } = makeHarness();
   const response = await handler(signRequest({
     action: 'sign',
@@ -64,9 +64,66 @@ test('authorizes editor and issues a unique conditional R2 upload URL', async ()
     objectKey: `sadhana-practices/${generatedId}.mp3`,
     contentType: 'audio/mpeg',
     contentLength: 2048,
+    allowReplace: false,
   });
+  assert.equal(result.allow_replace, false);
   assert.equal(result.object_key, `sadhana-practices/${generatedId}.mp3`);
   assert.equal(result.media_url, `https://media.example.test/sadhana-practices/${generatedId}.mp3`);
+});
+
+test('signs meditation assets only under server-controlled record paths', async () => {
+  const { handler, signed } = makeHarness();
+  const response = await handler(signRequest({
+    action: 'sign',
+    media_type: 'audio',
+    content_type: 'audio/mpeg',
+    size: 2048,
+    library: 'tracks',
+    record_id: generatedId,
+    asset: 'audio',
+  }));
+  const key = `meditation/tracks/${generatedId}/audio.mp3`;
+  assert.equal(response.status, 200);
+  assert.equal(signed[0].objectKey, key);
+  assert.equal(signed[0].allowReplace, true);
+  const result = await body(response);
+  assert.equal(result.allow_replace, true);
+  assert.equal(result.object_key, key);
+
+  const invalid = await handler(signRequest({
+    action: 'sign',
+    media_type: 'image',
+    content_type: 'image/png',
+    size: 200,
+    library: 'tracks',
+    record_id: generatedId,
+    asset: 'audio',
+  }));
+  assert.equal(invalid.status, 400);
+  assert.equal(signed.length, 1);
+});
+
+test('uses stable object keys for each meditation media destination', async () => {
+  const cases = [
+    { library: 'albums', asset: 'cover', media_type: 'image', content_type: 'image/webp', suffix: 'cover.webp' },
+    { library: 'tracks', asset: 'thumbnail', media_type: 'image', content_type: 'image/png', suffix: 'thumbnail.png' },
+    { library: 'bells', asset: 'audio', media_type: 'audio', content_type: 'audio/ogg', suffix: 'audio.ogg' },
+  ] as const;
+  for (const asset of cases) {
+    const { handler, signed } = makeHarness();
+    const response = await handler(signRequest({
+      action: 'sign',
+      media_type: asset.media_type,
+      content_type: asset.content_type,
+      size: 2048,
+      library: asset.library,
+      record_id: generatedId,
+      asset: asset.asset,
+    }));
+    assert.equal(response.status, 200);
+    assert.equal(signed[0].objectKey, `meditation/${asset.library}/${generatedId}/${asset.suffix}`);
+    assert.equal(signed[0].allowReplace, true);
+  }
 });
 
 test('rejects unauthenticated and non-editor uploads before signing', async () => {
@@ -133,6 +190,70 @@ test('verifies completed object MIME and actual size before returning a media UR
   assert.equal(response.status, 200);
   assert.equal(result.media_type, 'audio');
   assert.equal(result.media_url, `https://media.example.test/sadhana-practices/${generatedId}.mp3`);
+});
+
+test('verifies uploaded meditation object keys with the same strict file checks', async () => {
+  const { handler } = makeHarness();
+  const response = await handler(signRequest({
+    action: 'complete',
+    object_key: `meditation/bells/${generatedId}/audio.mp3`,
+  }));
+  assert.equal(response.status, 200);
+  assert.equal((await body(response)).media_type, 'audio');
+});
+
+test('signs and verifies a WebP album cover through the full meditation media path', async () => {
+  // Sign
+  const { handler, signed } = makeHarness({
+    storedObject: {
+      contentType: 'image/webp',
+      contentLength: 4096,
+      // RIFF....WEBP magic bytes
+      signature: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50]),
+    },
+  });
+  const signResponse = await handler(signRequest({
+    action: 'sign',
+    media_type: 'image',
+    content_type: 'image/webp',
+    size: 4096,
+    library: 'albums',
+    record_id: generatedId,
+    asset: 'cover',
+  }));
+  assert.equal(signResponse.status, 200);
+  const signResult = await body(signResponse);
+  const expectedKey = `meditation/albums/${generatedId}/cover.webp`;
+  assert.equal(signResult.object_key, expectedKey);
+  assert.equal(signResult.content_type, 'image/webp');
+  assert.equal(signResult.allow_replace, true);
+  assert.equal(signed[0].contentType, 'image/webp');
+
+  // Complete
+  const completeResponse = await handler(signRequest({
+    action: 'complete',
+    object_key: expectedKey,
+  }));
+  assert.equal(completeResponse.status, 200);
+  const completeResult = await body(completeResponse);
+  assert.equal(completeResult.media_type, 'image');
+  assert.equal(completeResult.object_key, expectedKey);
+  assert.equal(completeResult.media_url, `https://media.example.test/${expectedKey}`);
+});
+
+test('rejects a WebP object key whose stored Content-Type was misreported as JPEG', async () => {
+  const { handler } = makeHarness({
+    storedObject: {
+      contentType: 'image/jpeg',   // R2 stored wrong type
+      contentLength: 4096,
+      signature: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50]),
+    },
+  });
+  const response = await handler(signRequest({
+    action: 'complete',
+    object_key: `meditation/albums/${generatedId}/cover.webp`,
+  }));
+  assert.equal(response.status, 422);
 });
 
 test('rejects absent, mistyped, and oversized uploaded objects', async () => {

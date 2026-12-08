@@ -1,7 +1,7 @@
 import type { Festival, FestivalOccurrence, FestivalContent, FestivalSettings } from '../types';
 
 export const festivalFields = ['name','alternate_name','slug','festival_type','primary_deity','associated_deities','tradition','short_description','is_active','cover_media_id'] as const;
-export const occurrenceFields = ['year','festival_date','tithi_name','paksha','nakshatra_name','yoga_name','shubha_muhurta_start','shubha_muhurta_end','puja_time_start','puja_time_end','rahu_kalam_start','rahu_kalam_end','yamagandam_start','yamagandam_end','gulika_kalam_start','gulika_kalam_end','fasting_enabled','fasting_type','parana_required','parana_time','fasting_rules','custom_timings'] as const;
+export const occurrenceFields = ['year','festival_date','tithi_name','tithi_start','tithi_end','paksha','nakshatra_name','nakshatra_start','nakshatra_end','yoga_name','karana_name','shubha_muhurta_start','shubha_muhurta_end','puja_time_start','puja_time_end','rahu_kalam_start','rahu_kalam_end','yamagandam_start','yamagandam_end','gulika_kalam_start','gulika_kalam_end','fasting_enabled','fasting_type','parana_required','parana_time','fasting_rules','custom_timings'] as const;
 export const contentFields = ['festival_description','spiritual_significance','festival_story','scriptural_references','puja_name','puja_duration_minutes','puja_description','puja_samagri','puja_vidhi','story_r2_key','story_r2_url','puja_r2_key','puja_r2_url','related_scriptures','related_slokas','related_mantras','related_stotrams','related_music','related_stories'] as const;
 export const settingsFields = ['show_on_home','is_featured','priority','show_from','show_until','show_in_calendar'] as const;
 export const pickFields = (value: object, fields: readonly string[]) => Object.fromEntries(Object.entries(value).filter(([key, v]) => fields.includes(key) && v !== undefined));
@@ -35,6 +35,14 @@ export function validateFestival(draft: FestivalDraft, publish = false): Festiva
   if (o.paksha && !['Shukla Paksha','Krishna Paksha'].includes(o.paksha)) add(2, 'paksha', 'Choose a valid Paksha.');
   if (o.festival_date && (!/^\d{4}-\d{2}-\d{2}$/.test(o.festival_date) || !Number.isFinite(Date.parse(o.festival_date)) || new Date(o.festival_date).toISOString().slice(0,10) !== o.festival_date)) add(2, 'festival_date', 'Enter a valid festival date.');
   if (o.festival_date && o.year != null && Number.isFinite(Number(o.year)) && Number(o.festival_date.slice(0,4)) !== Number(o.year)) add(2, 'year', 'Year must match the festival date.');
+  for (const prefix of ['tithi', 'nakshatra']) {
+    const start = o[`${prefix}_start` as keyof FestivalOccurrence] as string | null | undefined;
+    const end = o[`${prefix}_end` as keyof FestivalOccurrence] as string | null | undefined;
+    if ((start && !Number.isFinite(Date.parse(start))) || (end && !Number.isFinite(Date.parse(end))) ||
+      (start && end && Date.parse(end) < Date.parse(start))) {
+      add(2, `${prefix}_timing`, `Enter valid ${prefix} timings with the end at or after the start.`);
+    }
+  }
   for (const prefix of ['shubha_muhurta','puja_time','rahu_kalam','yamagandam','gulika_kalam']) {
     const start = o[`${prefix}_start` as keyof FestivalOccurrence] as string;
     const end = o[`${prefix}_end` as keyof FestivalOccurrence] as string;

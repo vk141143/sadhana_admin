@@ -15,6 +15,10 @@ const Row: React.FC<{ label: string; value?: string | null }> = ({ label, value 
   value ? <p className="text-xs text-[#d0c5af]"><span className="text-[#f2ca50]">{label}:</span> {value}</p> : null;
 
 const fmt = (ts: string | null | undefined) => festivalTime(ts);
+const fmtDateTime = (ts: string | null | undefined) =>
+  ts && Number.isFinite(Date.parse(ts))
+    ? new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ts))
+    : '';
 
 export const Step11Review: React.FC<Props> = ({ formData, occurrence, content, media, settings, bannerUrl }) => {
   const warnings: string[] = [];
@@ -60,20 +64,24 @@ export const Step11Review: React.FC<Props> = ({ formData, occurrence, content, m
         <Row label="Type"              value={formData.festival_type} />
         <Row label="Tradition"         value={formData.tradition} />
         <Row label="Primary Deity"     value={formData.primary_deity} />
+        <Row label="Associated Deities" value={formData.associated_deities?.map((deity: { name: string }) => deity.name).filter(Boolean).join(', ')} />
         <Row label="Short Description" value={formData.short_description} />
         <Row label="Status"            value={formData.status} />
         <Row label="Active"            value={(formData.is_active ?? true) ? 'Yes' : 'No'} />
       </div>
 
       {/* Panchanga */}
-      {occurrence.festival_date && (
+      {(occurrence.festival_date || occurrence.tithi_name || occurrence.nakshatra_name || occurrence.yoga_name || occurrence.karana_name) && (
         <div className="p-4 bg-[#0c1321] rounded-xl border border-white/10 space-y-2">
           <p className="text-xs font-semibold text-[#f2ca50] mb-2">Panchanga</p>
           <Row label="Date"      value={occurrence.festival_date} />
           <Row label="Year"      value={String(occurrence.year)} />
           <Row label="Tithi"     value={[occurrence.paksha, occurrence.tithi_name].filter(Boolean).join(' — ')} />
+          <Row label="Tithi Timing" value={[fmtDateTime(occurrence.tithi_start), fmtDateTime(occurrence.tithi_end)].filter(Boolean).join(' – ')} />
           <Row label="Nakshatra" value={occurrence.nakshatra_name} />
+          <Row label="Nakshatra Timing" value={[fmtDateTime(occurrence.nakshatra_start), fmtDateTime(occurrence.nakshatra_end)].filter(Boolean).join(' – ')} />
           <Row label="Yoga"      value={occurrence.yoga_name} />
+          <Row label="Karana"    value={occurrence.karana_name} />
         </div>
       )}
 

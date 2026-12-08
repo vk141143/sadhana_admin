@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { sadhanaPracticeService } from '../../services/sadhanaPracticeService';
 import { sadhanaMediaService } from '../../services/sadhanaMediaService';
+import { meditationLibraryService, type MeditationCategory } from '../../services/meditationLibraryService';
 import { chapterService, scriptureService, slokaService } from '../../services/contentService';
 import {
   parsePracticeCreate,
@@ -51,6 +52,7 @@ type MediaSlot = {
 };
 
 export type PracticeForm = {
+  meditation_category_id?: string;
   name: string;
   slug: string;
   slugTouched: boolean;
@@ -204,6 +206,7 @@ export function formFromPractice(p: SadhanaPractice): PracticeForm {
   }
   return {
     original_config: { ...cfg }, category_drafts: {},
+    meditation_category_id: p.meditation_category_id ?? '',
     name: p.name, slug: p.slug, slugTouched: true, subtitle: p.subtitle ?? '',
     category: p.category, description: p.description, instructions: p.instructions,
     difficulty: p.difficulty ?? '', practice_mode: p.practice_mode ?? '',
@@ -307,6 +310,7 @@ function buildCategoryConfig(form: PracticeForm): Record<string, unknown> | null
 
 export function inputFromForm(form: PracticeForm): Omit<SadhanaPracticeInput, 'is_active'> {
   return {
+    meditation_category_id: form.category === 'meditation' ? form.meditation_category_id || null : null,
     name: form.name,
     slug: form.slug || undefined,
     subtitle: form.subtitle.trim() || null,
@@ -925,6 +929,8 @@ export const SadhanaPracticesView: React.FC = () => {
   const [validationError, setValidationError] = useState<SadhanaPracticeValidationError | null>(null);
   const [localizedLanguage, setLocalizedLanguage] = useState<SadhanaContentLanguage>('en');
   const [scriptures, setScriptures] = useState<Scripture[]>([]);
+  const [meditationCategories, setMeditationCategories] = useState<MeditationCategory[]>([]);
+  const [meditationCategoryError, setMeditationCategoryError] = useState('');
   const [scriptureLoading, setScriptureLoading] = useState(false);
   const [scriptureLoadError, setScriptureLoadError] = useState('');
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -952,6 +958,16 @@ export const SadhanaPracticesView: React.FC = () => {
   }
 
   useEffect(() => { void loadPractices(); }, []);
+
+  useEffect(() => {
+    if (!isModalOpen || form.category !== 'meditation') return;
+    let current = true;
+    setMeditationCategoryError('');
+    meditationLibraryService.listCategories().then(rows => {
+      if (current) setMeditationCategories(rows);
+    }).catch(error => { if (current) setMeditationCategoryError(errorMessage(error)); });
+    return () => { current = false; };
+  }, [isModalOpen, form.category]);
 
   useEffect(() => {
     if (!isModalOpen || form.category !== 'scripture_reading') return;
@@ -1550,6 +1566,14 @@ export const SadhanaPracticesView: React.FC = () => {
                     </SectionBox>
 
                     {/* ── Section C: Category-Specific Configuration ── */}
+                    {form.category === 'meditation' && <Field label="Meditation library category" hint="Manage detailed meditation content, translations and audio in Meditation Library.">
+                      <select className={ic} value={form.meditation_category_id ?? ''} onChange={event => setField('meditation_category_id', event.target.value)}>
+                        <option value="">No linked category</option>
+                        {meditationCategories.map(category => <option key={category.id} value={category.id}>{category.name}{category.is_active ? '' : ' (inactive)'}</option>)}
+                        {form.meditation_category_id && !meditationCategories.some(category => category.id === form.meditation_category_id) && <option value={form.meditation_category_id}>Existing category (unavailable)</option>}
+                      </select>
+                      {meditationCategoryError && <p role="alert" className="text-xs text-red-300">{meditationCategoryError}</p>}
+                    </Field>}
                     <PracticeCategoryFields form={form} setField={setField} setForm={setForm} validationError={validationError} setValidationError={setValidationError} scriptures={scriptures} scriptureLoading={scriptureLoading} scriptureLoadError={scriptureLoadError} chapters={chapters} chapterLoading={chapterLoading} chapterLoadError={chapterLoadError} verses={verses} verseLoading={verseLoading} changeScripture={changeScripture} changeChapter={changeChapter} localizedLanguage={localizedLanguage} setLocalizedLanguage={setLocalizedLanguage} setLocalizedField={setLocalizedField} />
 
                     {/* ── Section D: Media Management ── */}

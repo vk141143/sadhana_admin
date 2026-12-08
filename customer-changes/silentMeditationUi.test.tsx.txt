@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createRequire } from 'node:module';
+import { build } from 'esbuild';
+import { JSDOM } from 'jsdom';
+
+test('silent library routing, timer controls, one-shot bells, stopping and unavailable bells', async () => {
+  const compiled = await build({ entryPoints:['src/components/meditation/MeditationAlbumLibrary.tsx'],bundle:true,write:false,format:'cjs',platform:'node',packages:'external',
+    plugins:[{name:'library-fixture',setup(b){
+      b.onResolve({filter:/meditationLibrary$/}, args=>({path:args.path,namespace:'fixture'}));
+      b.onLoad({filter:/.*/,namespace:'fixture'},()=>({loader:'js',contents:`
+        export const fetchMeditationAlbums=async()=>[{id:'album',title:'Album'}];
+        export const fetchMeditationTracks=async()=>globalThis.__silentRows;
+        export const fetchMeditationBellSounds=async()=>globalThis.__silentBells;
+        export const SUPPORTED_MEDITATION_LANGUAGES=[];
+        export const formatTrackDuration=()=>'';
+      `}));
+    }}]});
+  const mod={exports:{} as any};
+  new Function('require','module','exports',compiled.outputFiles[0].text)(createRequire(import.meta.url),mod,mod.exports);
+  const View=mod.exports.MeditationAlbumLibrary;
+  const dom=new JSDOM('<div id="root"></div>',{url:'https://example.com'});
+  Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
+  let played=0, audioSelected=0, now=0;
+  const originalNow=Date.now; Date.now=()=>now;
+  (globalThis as any).Audio=class { currentTime=0; preload=''; play(){played++;return Promise.resolve();} pause(){} };
+  const silent={id:'silent',album_id:'album',title:'Silent',meditation_mode:'audio_less',guidance_title:'Settle',guidance_script:'# Begin\n\nSit comfortably.',timer_enabled:true,timer_options_minutes:[5,10],default_timer_minutes:5,completion_bell_enabled:true,completion_bell_id:'bell'};
+  const container=document.getElementById('root')!, root=createRoot(container);
+  const click=async(label:string)=>{const button=Array.from(container.querySelectorAll('button')).find(b=>b.textContent?.trim()===label || b.getAttribute('aria-label')===label);assert.ok(button,label);await act(async()=>button.click());};
+  const advance=async(ms:number)=>{now+=ms;await act(async()=>document.dispatchEvent(new dom.window.Event('visibilitychange')));};
+  const mount=async(overrides={},bells:any[]=[{id:'bell',audio_url:'https://example.com/bell.mp3'}])=>{
+    (globalThis as any).__silentRows=[{...silent,...overrides},{id:'audio',album_id:'album',title:'Audio',audio_url:'https://example.com/audio.mp3'}];
+    (globalThis as any).__silentBells=bells;
+    await act(async()=>root.render(<View key={Math.random()} onBack={()=>{}} onTrackSelect={()=>audioSelected++} />));
+    await click('Open Album');
+  };
+  try {
+    await mount(); await click('Play Audio'); assert.equal(audioSelected,1);
+    await click('Read & Meditate: Silent');
+    assert.match(container.textContent!,/Sit comfortably/);
+    assert.equal(container.querySelector('audio'),null);
+    assert.equal(container.querySelector('[aria-label="Play Silent"]'),null);
+    const select=container.querySelector('select')!;
+    await act(async()=>{select.value='10';select.dispatchEvent(new dom.window.Event('change',{bubbles:true}));});
+    await click('Read & Meditate'); await advance(60000); assert.equal(container.querySelector('[role="timer"]')?.textContent,'9:00');
+    await click('Pause'); await advance(100000); assert.equal(container.querySelector('[role="timer"]')?.textContent,'9:00');
+    await click('Resume'); await advance(540000); assert.match(container.textContent!,/Session Complete/);assert.equal(played,1);
+    await advance(1000);assert.equal(played,1);
+    await mount({completion_bell_enabled:false});await click('Read & Meditate: Silent');await click('Read & Meditate');await advance(300000);assert.equal(played,1);
+    await mount();await click('Read & Meditate: Silent');await click('Read & Meditate');await click('Stop');await advance(300000);assert.equal(played,1);assert.doesNotMatch(container.textContent!,/Session Complete/);
+    await mount({},[]);await click('Read & Meditate: Silent');await click('Read & Meditate');await advance(300000);assert.match(container.textContent!,/Session Complete/);assert.equal(played,1);
+    await mount({timer_enabled:false});await click('Read & Meditate: Silent');assert.equal(container.querySelector('select'),null);await click('Read & Meditate');await click('Finish meditation');assert.equal(played,1);
+    await mount();await click('Read & Meditate: Silent');await click('Read & Meditate');await click('Back to tracks');await advance(300000);assert.equal(played,1);
+  } finally {await act(async()=>root.unmount());Date.now=originalNow;dom.window.close();delete (globalThis as any).__silentRows;delete (globalThis as any).__silentBells;}
+});

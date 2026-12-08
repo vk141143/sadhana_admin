@@ -13,6 +13,7 @@ const allowedTypes: Record<SadhanaPracticeMediaKind, string[]> = {
 interface SignedUpload {
   upload_url: string;
   object_key: string;
+  allow_replace: boolean;
   media_type: SadhanaPracticeMediaKind;
   content_type: string;
 }
@@ -21,6 +22,12 @@ interface CompletedUpload {
   object_key: string;
   media_url: string;
   media_type: SadhanaPracticeMediaKind;
+}
+
+export interface MeditationMediaDestination {
+  library: 'albums' | 'tracks' | 'bells';
+  recordId: string;
+  asset: 'cover' | 'audio' | 'thumbnail';
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -34,6 +41,7 @@ function isMediaKind(value: unknown): value is SadhanaPracticeMediaKind {
 function isSignedUpload(value: Record<string, unknown>): value is Record<string, unknown> & SignedUpload {
   return typeof value.upload_url === 'string' &&
     typeof value.object_key === 'string' &&
+    typeof value.allow_replace === 'boolean' &&
     isMediaKind(value.media_type) &&
     typeof value.content_type === 'string';
 }
@@ -99,7 +107,7 @@ function putFile(
     const request = new XMLHttpRequest();
     request.open('PUT', upload.upload_url);
     request.setRequestHeader('Content-Type', upload.content_type);
-    request.setRequestHeader('If-None-Match', '*');
+    if (!upload.allow_replace) request.setRequestHeader('If-None-Match', '*');
     request.timeout = 120_000;
     request.upload.onprogress = event => {
       if (event.lengthComputable) onProgress(Math.min(99, Math.floor((event.loaded / event.total) * 100)));
@@ -128,6 +136,7 @@ export const sadhanaMediaService = {
     file: File,
     mediaType: SadhanaPracticeMediaKind,
     onProgress: (percentage: number) => void,
+    destination?: MeditationMediaDestination,
   ): Promise<CompletedUpload> {
     if (!allowedTypes[mediaType].includes(file.type.toLowerCase())) {
       throw new Error(`Choose a supported ${mediaType} file (${allowedTypes[mediaType].join(', ')}).`);
@@ -138,14 +147,24 @@ export const sadhanaMediaService = {
 
     const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer())))
       .map(byte => byte.toString(16).padStart(2, '0')).join('');
-    const key = `${mediaType}/${file.type}/${digest}`;
-    const state = uploads.get(key) ?? { uploaded: false };
+    const destinationKey = destination
+      ? `${destination.library}/${destination.recordId}/${destination.asset}`
+      : 'sadhana-practices';
+    const key = `${destinationKey}/${mediaType}/${file.type}/${digest}`;
+    // Never reuse a failed upload attempt — clear stale state so a fresh sign is issued.
+    const existing = uploads.get(key);
+    const state = (existing?.uploaded) ? existing : { uploaded: false };
     uploads.set(key, state);
     if (state.pending) { const completed = await state.pending; onProgress(100); return completed; }
     const operation = async (): Promise<CompletedUpload> => {
       if (!state.uploaded) {
         const signed = parseSignedUpload(await invokeMedia({
           action: 'sign', media_type: mediaType, content_type: file.type, size: file.size,
+          ...(destination ? {
+            library: destination.library,
+            record_id: destination.recordId,
+            asset: destination.asset,
+          } : {}),
         }));
         state.signed = signed;
         try { await putFile(signed, file, onProgress); }

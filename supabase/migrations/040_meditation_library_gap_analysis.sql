@@ -1,0 +1,62 @@
+-- Migration 040: Meditation Library – gap analysis result
+-- Generated after comparing migrations 021, 038, 039 against the full Admin Panel spec.
+--
+-- RESULT: No new tables, columns, constraints, indexes or policies are required.
+-- All schema objects needed by the Meditation Library Admin Panel are already present.
+--
+-- The only gap found was that thumbnail_url was missing from the Edge Function
+-- field list in supabase/functions/_shared/meditationAdminContent.ts.
+-- That has been corrected in application code (not SQL).
+--
+-- This file is intentionally a no-op. It exists to document the gap analysis
+-- and to occupy the next migration sequence number (040) so future migrations
+-- can continue from 041.
+--
+-- Summary of existing schema objects used by the Meditation Library:
+--
+--   Tables
+--   ------
+--   public.meditation_categories          (021)
+--   public.meditation_stages              (021)
+--   public.meditation_practices           (021, 038, 039)
+--   public.meditation_practice_translations (021)
+--   public.meditation_audio_assets        (021, 039)
+--   public.meditation_session_phases      (021, 038)
+--   public.meditation_stage_practices     (021)
+--   public.meditation_daily_recommendations (021)
+--   public.meditation_phase_translations  (038)
+--   public.chants                         (039)
+--   public.chant_translations             (039)
+--   public.chant_media                    (039)
+--   public.user_meditation_preferences    (021)
+--   public.user_meditation_sessions       (021)
+--   public.user_meditation_reflections    (021)
+--
+--   Key columns added in 038
+--   ------------------------
+--   meditation_practices.status
+--   meditation_practices.short_description
+--   meditation_practices.player_background_url
+--   meditation_practices.experience_config
+--   meditation_practices.chant_id
+--   meditation_practices.start_bell_asset_id
+--   meditation_practices.interval_bell_asset_id
+--   meditation_practices.end_bell_asset_id
+--   meditation_practices.preview_audio_asset_id
+--   meditation_practices.breathing_audio_asset_id
+--   meditation_session_phases.ambient_audio_asset_id
+--   meditation_session_phases.language_code
+--
+--   Key columns added in 039
+--   ------------------------
+--   meditation_practices.thumbnail_url
+--
+--   Audio types supported (039 constraint)
+--   ---------------------------------------
+--   guided, ambient, background, bell, instruction,
+--   preview, mantra, pronunciation, breathing_instruction, other
+--
+-- Do not execute this file. It contains no SQL statements.
+-- Next migration should be numbered 041.
+
+-- (intentionally empty)

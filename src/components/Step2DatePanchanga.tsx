@@ -9,6 +9,19 @@ interface Props {
 const ipt = 'w-full bg-[#19202e] border border-white/10 rounded-lg py-2 px-3 text-sm text-[#dce2f6] placeholder-[#d0c5af]/30 focus:ring-1 focus:ring-[#f2ca50] outline-none';
 const lbl = 'text-[10px] text-[#d0c5af]/60 block mb-1';
 
+const dateTimeForInput = (value?: string | null) => {
+  if (!value || !Number.isFinite(Date.parse(value))) return '';
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(value));
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
+};
+
+const dateTimeFromInput = (value: string) =>
+  value ? new Date(`${value}:00+05:30`).toISOString() : null;
+
 export const Step2DatePanchanga: React.FC<Props> = ({ occurrence, setOccurrence }) => {
   const set = (field: keyof FestivalOccurrence, value: any) =>
     setOccurrence({ ...occurrence, [field]: value });
@@ -53,6 +66,19 @@ export const Step2DatePanchanga: React.FC<Props> = ({ occurrence, setOccurrence 
             </select>
           </div>
         </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {(['tithi_start', 'tithi_end'] as const).map((field) => (
+            <div key={field}>
+              <label className={lbl}>{field === 'tithi_start' ? 'Tithi Starts' : 'Tithi Ends'}</label>
+              <input
+                type="datetime-local"
+                className={ipt}
+                value={dateTimeForInput(occurrence[field])}
+                onChange={event => set(field, dateTimeFromInput(event.target.value))}
+              />
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Nakshatra */}
@@ -62,6 +88,19 @@ export const Step2DatePanchanga: React.FC<Props> = ({ occurrence, setOccurrence 
           <label className={lbl}>Nakshatra Name</label>
           <input type="text" className={ipt} value={occurrence.nakshatra_name || ''}
             onChange={e => set('nakshatra_name', e.target.value)} placeholder="e.g., Rohini" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {(['nakshatra_start', 'nakshatra_end'] as const).map((field) => (
+            <div key={field}>
+              <label className={lbl}>{field === 'nakshatra_start' ? 'Nakshatra Starts' : 'Nakshatra Ends'}</label>
+              <input
+                type="datetime-local"
+                className={ipt}
+                value={dateTimeForInput(occurrence[field])}
+                onChange={event => set(field, dateTimeFromInput(event.target.value))}
+              />
+            </div>
+          ))}
         </div>
       </div>
 
@@ -73,6 +112,12 @@ export const Step2DatePanchanga: React.FC<Props> = ({ occurrence, setOccurrence 
           <input type="text" className={ipt} value={occurrence.yoga_name || ''}
             onChange={e => set('yoga_name', e.target.value)} placeholder="e.g., Harshana" />
         </div>
+      </div>
+
+      <div>
+        <label className="text-xs font-semibold text-[#f2ca50] block mb-1.5">Karana</label>
+        <input type="text" className={ipt} value={occurrence.karana_name || ''}
+          onChange={e => set('karana_name', e.target.value)} placeholder="e.g., Bava" />
       </div>
     </div>
   );

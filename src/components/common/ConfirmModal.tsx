@@ -7,6 +7,8 @@ interface ConfirmModalProps {
   confirmText?: string;
   cancelText?: string;
   isHazard?: boolean;
+  isLoading?: boolean;
+  error?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -18,6 +20,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   confirmText = 'Yes, Delete Permanently',
   cancelText = 'Cancel',
   isHazard = true,
+  isLoading = false,
+  error = null,
   onConfirm,
   onCancel,
 }) => {
@@ -43,6 +47,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <p className="text-xs text-[#d0c5af]/80 mt-2 leading-relaxed">
               {message}
             </p>
+            {error && <p role="alert" className="text-xs text-rose-300 mt-3">{error}</p>}
           </div>
         </div>
 
@@ -50,6 +55,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             type="button"
             onClick={onCancel}
+            disabled={isLoading}
             className="px-4 py-2 bg-[#232a39] text-[#dce2f6] border border-white/10 rounded-xl text-xs font-semibold hover:bg-white/10 transition-colors"
           >
             {cancelText}
@@ -57,13 +63,15 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             type="button"
             onClick={onConfirm}
+            disabled={isLoading}
+            aria-busy={isLoading}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-lg ${
               isHazard
                 ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-900/30'
                 : 'bg-[#f2ca50] hover:bg-[#ffe082] text-[#3c2f00]'
-            }`}
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            {confirmText}
+            {isLoading ? 'Deleting…' : confirmText}
           </button>
         </div>
       </div>

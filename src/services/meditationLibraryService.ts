@@ -1,7 +1,8 @@
+import type { MeditationExperience } from './meditationExperience';
 import { supabase } from './supabaseClient';
 
 export type MeditationLanguage = 'te' | 'hi' | 'en' | 'kn' | 'ta' | 'ml';
-export type MeditationContentStatus = 'draft' | 'published' | 'archived';
+export type MeditationContentStatus = 'draft' | 'published' | 'inactive' | 'archived';
 
 export interface MeditationCategory {
   id: string;
@@ -29,6 +30,18 @@ export interface MeditationStage {
 }
 
 export interface MeditationPractice {
+  status?: MeditationContentStatus | null;
+  created_at?: string;
+  updated_at?: string;
+  short_description?: string;
+  player_background_url?: string | null;
+  experience_config?: MeditationExperience | null;
+  chant_id?: string | null;
+  start_bell_asset_id?: string | null;
+  interval_bell_asset_id?: string | null;
+  end_bell_asset_id?: string | null;
+  preview_audio_asset_id?: string | null;
+  breathing_audio_asset_id?: string | null;
   id: string;
   category_id: string | null;
   stage_id: string | null;
@@ -46,6 +59,7 @@ export interface MeditationPractice {
   has_bell: boolean;
   allow_silent_mode: boolean;
   cover_image_url: string | null;
+  thumbnail_url?: string | null;
   benefits: string[];
   tags: string[];
   is_featured: boolean;
@@ -65,6 +79,8 @@ export interface MeditationTranslation {
 }
 
 export interface MeditationPhase {
+  ambient_audio_asset_id?: string | null;
+  language_code?: MeditationLanguage | null;
   id: string;
   practice_id: string;
   phase_name: string;
@@ -179,12 +195,28 @@ async function remove(resource: string, id: string): Promise<void> {
   await invoke<true>({ action: 'delete', resource, id }, 'item');
 }
 
+export interface MeditationPhaseTranslation {
+  id: string; phase_id: string; language_code: MeditationLanguage; phase_name: string; instructions: string;
+}
+export interface MeditationChant {
+  id: string; title: string; original_text: string | null; transliteration: string | null;
+  default_repetition_target: number; available_targets: number[]; status: string;
+}
 export const meditationLibraryService = {
+  permissions: () => invoke<{ can_write: boolean }>({ action: 'permissions' }, 'item'),
+  listChantTranslations: (chantId: string) => list<{id:string; language_code:string; meaning:string; pronunciation_guide:string; status:string}>('chant_translations', {chant_id:chantId}),
+  listChantMedia: (chantId: string) => list<{id:string; media_type:string; title:string; public_url:string; status:string}>('chant_media', {chant_id:chantId}),
+  listChants: () => list<MeditationChant>('chants'),
+  listAllAudio: () => list<MeditationAudioAsset>('audio'),
+  listPhaseTranslations: (phaseId: string) => list<MeditationPhaseTranslation>('phase_translations', { phase_id: phaseId }),
+  savePhaseTranslation: (item: Partial<MeditationPhaseTranslation>) => save<MeditationPhaseTranslation>('phase_translations', item),
+  reorderPhases: (practiceId: string, ids: string[]) => invoke<true>({ action: 'reorder', practice_id: practiceId, ids }, 'item'),
+  setStatus: (id: string, status: MeditationContentStatus) => save<MeditationPractice>('practices', { id, status }),
   listPractices: () => list<MeditationPractice>('practices'),
   savePractice: (practice: Partial<MeditationPractice> & Pick<MeditationPractice, 'name' | 'slug'>) =>
-    save<MeditationPractice>('practices', practice),
+    save<MeditationPractice>('practices', Object.fromEntries(Object.entries(practice).filter(([key]) => !['created_at', 'updated_at'].includes(key)))),
   setPracticeActive: (id: string, isActive: boolean) =>
-    save<MeditationPractice>('practices', { id, is_active: isActive }),
+    save<MeditationPractice>('practices', { id, status: isActive ? 'published' : 'inactive' }),
 
   listCategories: () => list<MeditationCategory>('categories'),
   saveCategory: (category: Partial<MeditationCategory> & Pick<MeditationCategory, 'name' | 'slug'>) =>

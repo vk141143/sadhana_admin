@@ -1,0 +1,3 @@
+-- Retired legacy verification script.
+-- Use supabase/042_meditation_library_separation_verification.sql instead.
+-- This file intentionally contains no queries against production tables.

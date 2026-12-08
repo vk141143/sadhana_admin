@@ -14,6 +14,7 @@ const configuredOrigins =
   '';
 const allowedOrigins = [
   'http://localhost:3000',
+  'http://localhost:3001',
   ...configuredOrigins.split(',').map(origin => origin.trim()).filter(Boolean),
 ];
 
